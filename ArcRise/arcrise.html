@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-iaXLHrt47ic7XTnUUcDwytjIbbWiXRaWcdkx1E4Itw8=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-uL4aJeZHIll7P8s9kNXS0+c+/2nGigL87fJdI4XSBvc=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -16637,7 +16637,10 @@ const ARC_DB = (() => {
       : k === 'preboost' ? (!_runPreboostPending && boosterType !== _runPreboostType) : false;
     // Her eşya run başına bir kez kullanılır (Revive dahil; reklamla devam bunu sıfırlamaz). Tek kullanımlıklar
     // yalnız beyaz → gri; rozet yalnız run içinde birden çok hakkı olan Bounce'ta (kalan sekme 3→0).
-    const left = k => k === 'bounce' ? Math.max(0, runBounces) : null;
+    // Coin Doubler istisna: bir adet DOUBLER_RUNS run sürer → rozet kalan ×2 run sayısı (bu run dahil) +
+    // takılıysa stoktaki her adet için DOUBLER_RUNS (ör. 2 adet takılı → ilk run'da ×10).
+    const left = k => k === 'bounce' ? Math.max(0, runBounces)
+      : k === 'doubler' ? (inv.doubler?.runsLeft | 0) + 1 + (inv.doubler?.armed ? (inv.doubler.count | 0) * DOUBLER_RUNS : 0) : null;
     const items = _runItems.map(k => ({ k, u: used(k), n: left(k) }));
     const sig = items.map(o => o.k + (o.u ? 1 : 0) + o.n).join('|');
     if (sig === _hudItemsSig) return;
@@ -16649,7 +16652,7 @@ const ARC_DB = (() => {
     elL.innerHTML = html(items.filter(o => PASSIVE[o.k]));
   }
   function consumeArmedConsumables() {
-    _runItems = []; _runPreboostType = null; _hudItemsSig = '';
+    _runItems = []; _runPreboostType = null; _hudItemsSig = null;   // null: boş run'da da şerit bir kez temizlensin
     runDoublerActive = false;
     runShield = false; _runShieldArmed = false; runBounces = 0;
     runCoinRainActive = false;
