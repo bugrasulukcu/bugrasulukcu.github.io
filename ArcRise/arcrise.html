@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-D1bj9QuFaokmg16Ce16G5A9UiZNLHA/PWmU96doLtnI=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-tmTiWw6+atGv39a8snHcB10yxK1QULS5JXGk99oS+ic=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -3318,7 +3318,8 @@
       border: 1px solid rgba(255,206,90,.35); background: rgba(255,206,90,.06); }
     .gift-box .gf-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
     .gift-box .gf-title { font-size: 11px; letter-spacing: 1.6px; color: #ffce5a; }
-    .gift-box .gf-sub { font-size: 9px; letter-spacing: 1px; color: rgba(255,255,255,.55); }
+    .gift-box .gf-sub { font-size: 9px; letter-spacing: 1px; line-height: 1.5; color: #fff; }
+    .gift-box .gf-left { font-size: 9px; letter-spacing: 1px; color: rgba(255,255,255,.55); }
     .tr-sw.streak { box-shadow: inset 0 0 0 2px rgba(255,170,60,.55); }
     #quests-modal-box { max-height: calc(92 * var(--vh)); max-height: calc(92 * var(--dvh)); overflow-y: auto; }
     #credits-box { border-color: rgba(90,216,255,.45); text-align: center; }
@@ -17560,7 +17561,8 @@ const ARC_DB = (() => {
     const giftCard = AdProvider.available() ? `<div class="gift-box"${anim(2)}>
         ${chestSVG('#ffce5a', 26, giftN === 0)}
         <span class="gf-txt"><span class="gf-title">FREE GIFT</span>
-          <span class="gf-sub">${giftN ? `Watch a short ad for a random item · ${giftN}/${AD_GIFT_PER_DAY} left today` : 'All gifts collected · back tomorrow'}</span></span>
+          <span class="gf-sub">${giftN ? 'Watch a short ad<br>for a random item' : 'All gifts collected'}</span>
+          <span class="gf-left">${giftN ? `${giftN}/${AD_GIFT_PER_DAY} left today` : 'Back tomorrow'}</span></span>
         <button class="ad-x2 gf-btn" type="button"${giftN ? '' : ' disabled'}>${AD_PLAY_SVG}${giftN ? 'WATCH' : 'TOMORROW'}</button>
       </div>` : '';
     list.innerHTML = loginCard + giftCard + questCards;
