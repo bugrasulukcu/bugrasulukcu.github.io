@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-+v/Zx5hwYcG1bUfYGjMvRkR/FN4LWKRaIUXJGl/zeuk=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-udZodB1LdrVlgbHGgjgAhz1H7NpoeXqPmNV3S64zkPY=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -6273,7 +6273,11 @@ const ARC_DB = (() => {
   // Skoru S'den küçük/eşit olanlar, en yakından başlayarak (azalan)
   const getScoresBelow = (mode, S, n) => _scoreRange(mode, 'LESS_THAN_OR_EQUAL', S, 'DESCENDING', n);
   // Skoru S'den büyük kaç kayıt var (kendi dokümanı dahil olabilir — çağıran düzeltir)
-  async function countAbove(mode, S) {
+  // Sayım tavanı: Firestore sayım sorgusunu eşleşen her 1000 kayıt için 1 okuma faturalar → oyuncu sayısı
+  // büyüdükçe tek bir sıra sorgusu binlerce okumaya çıkıyordu (1 mn oyuncuda ~3000). limit ile "en çok N say":
+  // maliyet en çok ceil(N/1000) okuma; sonuç N ise sıra "N+" gösterilir.
+  const RANK_CAP = 10000, LR_CAP = 1000;
+  async function countAbove(mode, S, cap = RANK_CAP) {
     if (!projectId || projectId.startsWith('BURAYA')) return null;
     try {
       const res = await fbFetch(`${BASE}:runAggregationQuery?key=${apiKey}`, {
@@ -6282,7 +6286,7 @@ const ARC_DB = (() => {
           structuredQuery: { from: [{ collectionId: 'scores' }], where: { compositeFilter: { op: 'AND', filters: [
             { fieldFilter: { field: { fieldPath: 'mode' }, op: 'EQUAL', value: { stringValue: normMode(mode) } } },
             { fieldFilter: { field: { fieldPath: 'score' }, op: 'GREATER_THAN', value: { integerValue: String(Math.max(0, Math.floor(S))) } } },
-          ] } } },
+          ] } }, limit: cap },
           aggregations: [{ alias: 'n', count: {} }],
         }}),
       });
@@ -6299,11 +6303,11 @@ const ARC_DB = (() => {
   const _modeAbove = (mode, field, S) => ({ compositeFilter: { op: 'AND', filters: [
     { fieldFilter: { field: { fieldPath: 'mode' }, op: 'EQUAL', value: { stringValue: normMode(mode) } } },
     { fieldFilter: { field: { fieldPath: field }, op: 'GREATER_THAN', value: _numV(field, S) } } ] } });
-  async function countAboveF(mode, field, S) {
+  async function countAboveF(mode, field, S, cap = LR_CAP) {
     if (!projectId || projectId.startsWith('BURAYA')) return null;
     try {
       const res = await fbFetch(`${BASE}:runAggregationQuery?key=${apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'scores' }], where: _modeAbove(mode, field, S) },
+        body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'scores' }], where: _modeAbove(mode, field, S), limit: cap },
           aggregations: [{ alias: 'n', count: {} }] } }) });
       if (!res.ok) throw new Error('count ' + res.status);
       const v = (await res.json())?.[0]?.result?.aggregateFields?.n?.integerValue;
@@ -7030,7 +7034,7 @@ const ARC_DB = (() => {
     return r ? { key: `${_sanName(r.name)}_${r.tag}`, name: r.name, tag: r.tag, pts: r.tracePts, color: null, thickness: 0 } : null;
   }
 
-  const api = { report, submitTrace, submitDailyTrace, getRecentTraces, getDailyRecentTraces, getTracesFor, getLongestTrace, getDailyTopTrace, getScoresAbove, getScoresBelow, countAbove, countAboveF, valuesAboveF, sendChallenge, getMyChallenges, resolveChallenge, deleteChallenge, submitDaily, getDailyTop, countDaily, submitScore, setPhoto, getTopScores, topFailed: () => _topFailed, getCrossPlayerGhosts, invalidateTopCache, recordReferralClick, getReferralClicks, registerPlayer, getPlayer, findTagsForName, ensureAuth, getUid, sendFriendRequest, getMySocial, acceptFriendRequest, removeFriendEdge, deleteMyData, getRecoveryCode, restoreFromCode, fetchWallet, syncWallet };
+  const api = { report, submitTrace, submitDailyTrace, getRecentTraces, getDailyRecentTraces, getTracesFor, getLongestTrace, getDailyTopTrace, getScoresAbove, getScoresBelow, countAbove, countAboveF, valuesAboveF, rankCap: RANK_CAP, lrCap: LR_CAP, sendChallenge, getMyChallenges, resolveChallenge, deleteChallenge, submitDaily, getDailyTop, countDaily, submitScore, setPhoto, getTopScores, topFailed: () => _topFailed, getCrossPlayerGhosts, invalidateTopCache, recordReferralClick, getReferralClicks, registerPlayer, getPlayer, findTagsForName, ensureAuth, getUid, sendFriendRequest, getMySocial, acceptFriendRequest, removeFriendEdge, deleteMyData, getRecoveryCode, restoreFromCode, fetchWallet, syncWallet };
   // Anonim oturumu açılışta ısıt (uid hazır olsun; ilk yazımda gecikme olmasın).
   try { ensureAuth(); } catch(_){}
   // Yıkıcı admin araçları sadece debug modunda dışarı açılır (?debug).
@@ -10901,6 +10905,8 @@ const ARC_DB = (() => {
   // Normal / Extreme dışında (Daily, meydan okuma, Wife, tutorial) ve çevrimdışıyken gizli.
   // Maliyet tavanı: sayım sorgusu eşleşen her 1000 kayıt için 1 okuma sayılır (oyuncu arttıkça pahalanır) →
   // run başına toplam LR_READS_MAX okuma; bitince yenileme durur (sıra listedekiyle inmeye devam eder, son değerde kalır).
+  // Tavanlı sayım (ARC_DB.rankCap / lrCap) "N" dönerse sıra "N+" gösterilir
+  const rankText = (r, cap) => r.capped ? cap.toLocaleString('en-US') + '+' : String(r.rank + 1).padStart(3, '0') + '.';
   const LR_LADDER = 6, LR_GAP_MS = 1500, LR_FAR_GAP_MS = 2500, LR_NEAR = 100, LR_READS_MAX = 40;
   const _lr = { tok: 0, on: false, reads: 0, k: { score: null, distance: null } };
   function _lrEls(f) { return f === 'score' ? [document.getElementById('h-rank'), document.getElementById('h-rank-lbl')] : [document.getElementById('h-drank'), document.getElementById('h-drank-lbl')]; }
@@ -10922,7 +10928,8 @@ const ARC_DB = (() => {
     if (L.ok && _lr.reads + cost > LR_READS_MAX) { L.end = true; return; }
     L.busy = true; L.at = performance.now(); L.v = v; _lr.reads += cost;
     const cnt = await ARC_DB.countAboveF(gameMode, f, v);
-    const rank = cnt == null ? 0 : Math.max(1, cnt - (_lrMyBest(f) > v ? 1 : 0) + 1);
+    const capped = cnt != null && cnt >= ARC_DB.lrCap;   // ilk 1.000 dışında → "#1,000+" (sorgu en çok 1 okuma)
+    const rank = cnt == null ? 0 : capped ? ARC_DB.lrCap + 1 : Math.max(1, cnt - (_lrMyBest(f) > v ? 1 : 0) + 1);
     const ladderOk = rank > 1 && rank <= LR_NEAR && _lr.reads + LR_LADDER <= LR_READS_MAX;
     if (ladderOk) _lr.reads += LR_LADDER;
     const above = ladderOk ? await ARC_DB.valuesAboveF(gameMode, f, v, LR_LADDER) : [];
@@ -10930,7 +10937,7 @@ const ARC_DB = (() => {
     if (tok !== _lr.tok) return;
     L.busy = false;
     if (cnt == null || !above) { if (!L.ok) { const [n, l] = _lrEls(f); if (n) n.hidden = true; if (l) l.hidden = true; } return; }
-    if (!L.ok) { L.shown = rank; L.total = rank; const [n, l] = _lrEls(f); if (n) n.hidden = false; if (l) l.hidden = false; }   // ilk sayım (v=0) → toplam
+    if (!L.ok) { L.shown = rank; L.total = capped ? 0 : rank; const [n, l] = _lrEls(f); if (n) n.hidden = false; if (l) l.hidden = false; }   // ilk sayım (v=0) → toplam
     L.ok = true; L.rank = rank; L.ladder = above;
     L.end = rank <= 1 || (ladderOk && above.length < LR_LADDER);   // end: üstte listedekilerden başka kimse yok
   }
@@ -10950,7 +10957,7 @@ const ARC_DB = (() => {
       if (Math.abs(L.rank - L.shown) < 0.5) L.shown = L.rank;
       const cur = Math.round(L.shown), [n] = _lrEls(f);
       if (!n) continue;
-      setTxt(n, '#' + cur.toLocaleString('en-US'));
+      setTxt(n, cur > ARC_DB.lrCap ? '#' + ARC_DB.lrCap.toLocaleString('en-US') + '+' : '#' + cur.toLocaleString('en-US'));
       n.classList.toggle('first', cur === 1);
       n.classList.toggle('top', cur > 1 && cur <= 10);
       // dilim: 0 = sonuncu, 1 = birinci (toplam = run başındaki ilk sayım) → mercan → sarı → yeşil
@@ -12628,12 +12635,13 @@ const ARC_DB = (() => {
           const [cnt, ab] = await Promise.all([ARC_DB.countAbove(gameMode, sc), ARC_DB.getScoresAbove(gameMode, sc, 1)]);
           // Kendi en iyi skorum bu elden yüksekse sayımda ben de varım → çıkar
           const myBestMode = gameMode === 'extreme' ? (stats.bestExtreme || 0) : (stats.bestNormal || 0);
-          if (cnt != null) real = { cnt: Math.max(0, cnt - (myBestMode > sc ? 1 : 0)), above: ab && ab[0] };
+          if (cnt != null) real = cnt >= ARC_DB.rankCap ? { cnt, capped: true, above: null }   // ilk 10.000 dışında: "10,000+"
+            : { cnt: Math.max(0, cnt - (myBestMode > sc ? 1 : 0)), above: ab && ab[0] };
         } catch(_) {}
       }
       if (real && real.cnt >= ann.length) {
         if (real.above && real.cnt > ann.length) ann.push({ ...real.above, rank: real.cnt - 1, isYou: false });
-        pe.rank = real.cnt;
+        pe.rank = real.cnt; if (real.capped) pe.capped = true;
         ann.push(pe);
       } else if (ins === -1) {
         pe.rank = ann.length;
@@ -12658,7 +12666,7 @@ const ARC_DB = (() => {
       const canAdd = !r.isYou && !lbFallback;
       const addBtn = canAdd ? `<button class="go-add-fr" type="button" data-n="${esc(r.name)}" data-t="${esc(r.tag || '')}" aria-label="Add friend">${GO_ADD_IC}</button>` : '';
       html += `<div class="go-lr${r.isYou ? ' you' : ''}${idx === 0 ? ' top' : ''}">
-        <span class="go-lr-rank">${String(r.rank + 1).padStart(3, '0')}.</span>
+        <span class="go-lr-rank">${rankText(r, ARC_DB.rankCap)}</span>
         <span class="go-lr-name"><span class="nm">${esc(r.name)}</span>${badgeIconsHTML(r.isYou ? (equippedBadges || []).filter(Boolean).join(',') : r.badges)}</span>
         <span class="go-lr-score">${scoreHTML(r.score)}</span>
         <span class="go-lr-act">${addBtn}</span>
@@ -13519,7 +13527,8 @@ const ARC_DB = (() => {
     if (lbMetric === 'score' && myBest > 0 && !rows.some(isMyRow)) {
       try {
         const [cnt, ab, be] = await Promise.all([ARC_DB.countAbove(mode, myBest), ARC_DB.getScoresAbove(mode, myBest, 1), ARC_DB.getScoresBelow(mode, myBest, 1)]);
-        if (cnt != null) around = { rank: cnt, above: ab && ab[0], below: be && be[0], score: myBest };
+        if (cnt != null) around = cnt >= ARC_DB.rankCap ? { rank: cnt, capped: true, score: myBest }   // komşu satırlar sırasız olur → gösterme
+          : { rank: cnt, above: ab && ab[0], below: be && be[0], score: myBest };
       } catch(_) {}
     }
     const now = Date.now();
@@ -13678,7 +13687,7 @@ const ARC_DB = (() => {
     show = show.flatMap((r, i) => i && r.rank - show[i - 1].rank > 1 ? [{ _divider: true }, r] : [r]);
     // İlk 30 dışındaysam: #1 · ··· · üstüm · BEN · altım (gerçek sıra numaralarıyla)
     if (youIdx === -1 && around) {
-      const me = { name: playerName, avatar: avatarIdx, score: around.score, tag: myTag(), rank: around.rank };
+      const me = { name: playerName, avatar: avatarIdx, score: around.score, tag: myTag(), rank: around.rank, capped: !!around.capped };
       show = [{ ...rows[0], rank: 0, _markTop: true }];
       if (around.rank > 2) show.push({ _divider: true });
       if (around.above && around.rank > 1) show.push({ ...around.above, rank: around.rank - 1 });
@@ -13701,7 +13710,7 @@ const ARC_DB = (() => {
       const blocked = !isYou && ArcBlock.has(r);
       const tap = !isYou && !!r.name;
       const cls = `lb-list-row${isYou ? ' you' : ''}${r._markTop ? ' top' : ''}${tap ? ' lb-tap' : ''}`;
-      const rankStr = String(r.rank + 1).padStart(3, '0') + '.';
+      const rankStr = rankText(r, ARC_DB.rankCap);
       if (tap) _lbTapRows.push(r);
       return `<div class="${cls}"${tap ? ` data-ri="${_lbTapRows.length - 1}"` : ''}>
         <span class="lb-row-rank">${rankStr}</span>
