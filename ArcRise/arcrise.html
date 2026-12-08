@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-tmTiWw6+atGv39a8snHcB10yxK1QULS5JXGk99oS+ic=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-dTDCfFccFyTUGcezi8v+s+fnJ02GFINokEfos8FKSQU=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -259,6 +259,15 @@
     /* BEST: etiket + değer tek satırda */
     .hud-best { display: flex; align-items: center; gap: 6px; }
     .hud-tr .hud-best { justify-content: flex-end; }
+    /* Run'da çalışan eşyalar: mesafenin altında beyaz ikon + sağ altta kalan stok (×N); oyunda harcanınca gri */
+    #hud-items { display: flex; justify-content: flex-end; gap: 9px; margin-top: 7px; }
+    #hud-items:empty { display: none; }
+    .hud-it { position: relative; width: 20px; height: 20px; color: #fff; transition: color .35s, opacity .35s; }
+    .hud-it svg { width: 20px; height: 20px; display: block; }
+    .hud-it b { position: absolute; right: -6px; bottom: -5px; font-size: 9px; line-height: 1; font-weight: 700; letter-spacing: 0;
+      color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000; font-variant-numeric: tabular-nums; }
+    .hud-it.used { color: rgba(255,255,255,.28); }
+    .hud-it.used b { color: rgba(255,255,255,.4); }
     .hud-best-lbl { font-size: 10px; letter-spacing: 1.4px; color: var(--green); }
     .hud-best .hud-sub-num { color: rgba(255,255,255,.85); }
     /* Canlı sıra: sayının hemen altında; renk sıralamadaki dilime göre mercan → sarı → yeşil (--rk JS'te),
@@ -4394,6 +4403,7 @@
         <div class="hud-rank" id="h-drank" hidden>#—</div>
         <div class="hud-divider"></div>
         <div class="hud-best"><span class="hud-best-lbl">BEST</span><span class="hud-sub-num" id="h-dist-best">0</span></div>
+        <div id="hud-items" aria-hidden="true"></div>
       </div>
       <div id="hud-line" aria-hidden="true"></div>
       <div id="rt-mini" aria-hidden="true"></div>
@@ -12915,6 +12925,7 @@ const ARC_DB = (() => {
         if (!_hudRecD && _hudBestD >= 100 && distCm > _hudBestD && !_activeChal) { _hudRecD = true; dEl.classList.add('rec'); hudFx(dEl, 'rec-in'); _hudMeter = m; }
         else if (m > _hudMeter) { _hudMeter = m; hudFx(dEl, 'tick'); }
       }
+      try { hudItemsSync(); } catch(_){}
       const dBestEl = document.getElementById('h-dist-best');
       if (dBestEl) {
         setTxt(dBestEl, fmtDist(_hudBestD || 0));
@@ -16602,7 +16613,22 @@ const ARC_DB = (() => {
   let runLuckyBoost = false;      // Lucky Boost ('filter' anahtarı): tüm booster'lar 2× uzun
   let _runPreboostPending = null; // beginArc sonrası activateBooster için
   const DOUBLER_RUNS = 5;         // bir Coin Doubler kaç run ×2 verir
+  let _runItems = [], _runPreboostType = null, _hudItemsSig = '';   // bu run'da çalışan eşyalar (HUD ikonları)
+  // HUD eşya şeridi: her karede durum imzası hesaplanır, yalnız değişince DOM yazılır
+  function hudItemsSync() {
+    const el = document.getElementById('hud-items'); if (!el) return;
+    const inv = upg.inv || {};
+    const used = k => k === 'shield' ? !runShield : k === 'bounce' ? runBounces <= 0
+      : k === 'revive' ? (_runUsedRevive || (inv.revive?.count | 0) <= 0)
+      : k === 'preboost' ? (!_runPreboostPending && boosterType !== _runPreboostType) : false;
+    const items = _runItems.map(k => ({ k, u: used(k), n: inv[k]?.count | 0 }));
+    const sig = items.map(o => o.k + (o.u ? 1 : 0) + o.n).join('|');
+    if (sig === _hudItemsSig) return;
+    _hudItemsSig = sig;
+    el.innerHTML = items.map(o => `<span class="hud-it${o.u ? ' used' : ''}">${iconHTML(itemMeta(o.k).icon, { size: 20, color: 'currentColor' })}<b>×${o.n}</b></span>`).join('');
+  }
   function consumeArmedConsumables() {
+    _runItems = []; _runPreboostType = null; _hudItemsSig = '';
     runDoublerActive = false;
     runShield = false; _runShieldArmed = false; runBounces = 0;
     runCoinRainActive = false;
@@ -16610,6 +16636,7 @@ const ARC_DB = (() => {
     _runPreboostPending = null;
     if (gameMode === 'wife' || _seeded()) return; // Wife mode coin/etki yok; günlük/meydan okumada eşya yok (adil)
     const inv = upg.inv;
+    if ((inv.revive?.count | 0) > 0) _runItems.push('revive');
     const consume = (k) => { inv[k].count = Math.max(0, inv[k].count - 1); if (inv[k].count === 0) inv[k].armed = false; };
     // Coin Doubler: bir adet DOUBLER_RUNS run boyunca ×2 verir (runsLeft sayacı; kurcalamaya karşı kırpılır).
     inv.doubler.runsLeft = Math.max(0, Math.min(DOUBLER_RUNS - 1, inv.doubler.runsLeft | 0));
@@ -16622,9 +16649,15 @@ const ARC_DB = (() => {
     if (inv.filter.armed    && inv.filter.count    > 0) { runLuckyBoost = true;           consume('filter');    }
     if (inv.preboost.armed  && inv.preboost.count  > 0) {
       const pool = ['wide','magnet','xmult','ghost','speed'];   // işe yaramayan Narrow/Mystery yok
-      _runPreboostPending = pool[Math.floor(Math.random() * pool.length)];
+      _runPreboostPending = _runPreboostType = pool[Math.floor(Math.random() * pool.length)];
       consume('preboost');
     }
+    if (runDoublerActive) _runItems.push('doubler');
+    if (runShield) _runItems.push('shield');
+    if (runBounces > 0) _runItems.push('bounce');
+    if (runCoinRainActive) _runItems.push('coinrain');
+    if (runLuckyBoost) _runItems.push('filter');
+    if (_runPreboostType) _runItems.push('preboost');
     saveUpg();
   }
 
