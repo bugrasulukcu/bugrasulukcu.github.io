@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-udZodB1LdrVlgbHGgjgAhz1H7NpoeXqPmNV3S64zkPY=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-D1bj9QuFaokmg16Ce16G5A9UiZNLHA/PWmU96doLtnI=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -3303,6 +3303,22 @@
       background: linear-gradient(180deg, #7CFF7A, #3ad055); opacity: 0; transition: opacity .3s ease .35s;
     }
     #chest-pop.revealed .cp-ok { opacity: 1; }
+    /* Ödüllü reklam düğmeleri (görev ×2, sandık ×2, günlük hediye) — oyun sonu AD · ×2 ile aynı altın dil */
+    .ad-x2 { font-family: var(--font); font-size: 10px; letter-spacing: 1.2px; padding: 6px 10px; border-radius: 9px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: #2a1a00;
+      border: 1px solid rgba(255,206,90,.6); background: linear-gradient(180deg, #ffe27a, #ffb13b); }
+    .ad-x2:active { transform: scale(0.95); }
+    .ad-x2:disabled { opacity: .5; cursor: default; }
+    .ad-x2 svg { width: 8px; height: 8px; }
+    html#arc .ad-x2 svg { fill: #2a1a00 !important; stroke: none; filter: none; }
+    .quest-acts { display: inline-flex; align-items: center; gap: 6px; }
+    #chest-pop .cp-x2 { margin-top: 4px; padding: 8px 16px; font-size: 11px; opacity: 0; transition: opacity .3s ease .35s; }
+    #chest-pop.revealed .cp-x2 { opacity: 1; }
+    .gift-box { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid rgba(255,206,90,.35); background: rgba(255,206,90,.06); }
+    .gift-box .gf-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .gift-box .gf-title { font-size: 11px; letter-spacing: 1.6px; color: #ffce5a; }
+    .gift-box .gf-sub { font-size: 9px; letter-spacing: 1px; color: rgba(255,255,255,.55); }
     .tr-sw.streak { box-shadow: inset 0 0 0 2px rgba(255,170,60,.55); }
     #quests-modal-box { max-height: calc(92 * var(--vh)); max-height: calc(92 * var(--dvh)); overflow-y: auto; }
     #credits-box { border-color: rgba(90,216,255,.45); text-align: center; }
@@ -4649,7 +4665,7 @@
       <p><b>What we collect.</b> A randomly generated anonymous ID (to save your progress and online identity), the username and avatar you pick, your scores &amp; distances, your drawn trail, and any friend connections you create. We do <b>not</b> collect your real name, email, phone, precise location or contacts.</p>
       <p><b>How it's used.</b> Only to run the game: leaderboards, your profile shown to friends, cross-player ghost trails and on-map death markers. Your chosen username is <b>public</b> on leaderboards.</p>
       <p><b>Where it's stored.</b> On Google Firebase (Cloud Firestore + Anonymous Authentication). Their handling is governed by Google's privacy terms. Settings live on your device.</p>
-      <p><b>Ads.</b> The mobile app is free and shows ads through Google AdMob: optional rewarded videos (continue a run, double your coins) and occasional full-screen ads between games. AdMob may use your device's advertising ID and approximate location to show and measure ads. In the EEA/UK you are asked for consent first, and on iOS ads are only personalised if you allow tracking. There are no in-app purchases. Google's practices: policies.google.com/technologies/ads</p>
+      <p><b>Ads.</b> The mobile app is free and shows ads through Google AdMob: optional rewarded videos (continue a run, double your coins or a daily reward, a free daily gift) and occasional full-screen ads between games. AdMob may use your device's advertising ID and approximate location to show and measure ads. In the EEA/UK you are asked for consent first, and on iOS ads are only personalised if you allow tracking. There are no in-app purchases. Google's practices: policies.google.com/technologies/ads</p>
       <button id="privacy-ads-btn" class="btn-gray" type="button" hidden style="width:100%;font-size:10.5px;margin:4px 0 10px">AD PRIVACY CHOICES</button>
       <p><b>Your control.</b> You can permanently delete <b>all</b> your data — on this device and online (scores, profile, friends) — anytime via <b>Settings → Delete Account &amp; Data</b>.</p>
       <p><b>Children.</b> No personal information is required to play.</p>
@@ -7065,7 +7081,8 @@ const ARC_DB = (() => {
   const W = 600;
   // ── Reklam (AdMob — yalnız native Android/iOS; web'de reklam yok) ──────────
   // Oyun yalnız reklamla gelir sağlar (uygulama içi satın alma yok).
-  //   Ödüllü: ölünce "devam et" (run başına 1), oyun sonu "coin ×2" (run başına 1).
+  //   Ödüllü: ölünce "devam et" (run başına 1), oyun sonu "coin ×2" (run başına 1),
+  //   görev ödülü ×2, seri sandığı coin ×2, günlük hediye (günde 3) — hepsi oyuncu isterse (bkz. rewardAd).
   //   Geçiş: ölünce, oyun sonu ekranından önce, sıkı sınırla (bkz. maybeInterstitial).
   // Yayından ÖNCE: AD_TESTING=false yap ve AD_UNITS'e AdMob hesabındaki gerçek reklam birimlerini yaz
   // (uygulama kimlikleri ayrıca AndroidManifest/strings.xml ve iOS Info.plist'te).
@@ -12159,6 +12176,7 @@ const ARC_DB = (() => {
       && AdProvider.sinceLastMs() >= AdProvider.rules().gapMs;
     if (!ok) { then(); return; }
     _interRuns = 0;
+    try { ArcAn.track('ad_inter', {}); } catch(_){}
     AdProvider.showInterstitial(() => then());
   }
   let resumeCountdown = 0;        // reklamla / Revive ile dönünce topun üstünde 3→1 geri sayım (sn)
@@ -13299,7 +13317,7 @@ const ARC_DB = (() => {
     tagDist: tag => { const b = bonuses.find(o => o.tag === tag); return b ? Math.round(Math.hypot(b.x - player.x, b.y - player.y)) : -1; },
     get obstacleAlpha() { return _obsA; },
     get coins() { return coins; },
-    get ads() { return { ready: AdProvider.available(), interRuns: _interRuns, cont: _adContinueUsed, dbl: _adDoubleUsed }; },
+    get ads() { return { ready: AdProvider.available(), interRuns: _interRuns, cont: _adContinueUsed, dbl: _adDoubleUsed, giftLeft: adGiftLeft() }; },
     setInterRuns: n => { _interRuns = n; },
     get otherTraces() { return otherTraces.map(t => t.key); },
     get liveRankReads() { return _lr.reads; },
@@ -16980,6 +16998,7 @@ const ARC_DB = (() => {
     AdProvider.showRewarded(ok => {
       b.disabled = false;
       if (!ok) return;
+      try { ArcAn.track('ad_reward', { place: 'continue' }); } catch(_){}
       if (scene === 'over') continueAfterAd();
     });
   });
@@ -16989,6 +17008,7 @@ const ARC_DB = (() => {
     AdProvider.showRewarded(ok => {
       b.disabled = false;
       if (!ok) return;
+      try { ArcAn.track('ad_reward', { place: 'coin_x2' }); } catch(_){}
       _adDoubleUsed = true; b.hidden = true;
       grantCoins(_x2Amount);
       ++_goAnimTok;   // süren coin sayaç animasyonu yeni değeri ezmesin
@@ -17098,6 +17118,40 @@ const ARC_DB = (() => {
     a.download = 'arcrise-challenge.png';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  // ══════════ ÖDÜLLÜ REKLAM YERLEŞİMLERİ ══════════
+  // Hepsi isteğe bağlı: görev ödülü ×2, seri sandığı coin ×2, günlük hediye (günde AD_GIFT_PER_DAY kez,
+  // rastgele item; stok doluysa coin). Reklam hazır değilse (web, onay yok) düğmeler hiç görünmez.
+  const AD_PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.54.84l13-8.5a1 1 0 0 0 0-1.68l-13-8.5A1 1 0 0 0 5 3.5z"/></svg>';
+  const AD_GIFT_PER_DAY = 3, AD_GIFT_KEY = 'arc_adgift', AD_GIFT_COIN = 5;
+  // Ödüllü reklamı göster: ödül kazanılırsa onOk(), kazanılmazsa onNo(). Gösterilemezse false döner.
+  function rewardAd(place, onOk, onNo) {
+    if (!AdProvider.available() || AdProvider.busy()) return false;
+    AdProvider.showRewarded(ok => {
+      if (!ok) { if (onNo) onNo(); return; }
+      try { ArcAn.track('ad_reward', { place }); } catch(_){}
+      onOk();
+    });
+    return true;
+  }
+  function adGiftLeft() {
+    try { const o = JSON.parse(localStorage.getItem(AD_GIFT_KEY)); if (o && o.day === questTodayStr()) return Math.max(0, AD_GIFT_PER_DAY - (o.n | 0)); } catch(_){}
+    return AD_GIFT_PER_DAY;
+  }
+  function claimAdGift(btn) {
+    if (adGiftLeft() <= 0) return;
+    if (btn) btn.disabled = true;
+    const shown = rewardAd('gift', () => {
+      const n = AD_GIFT_PER_DAY - adGiftLeft() + 1;
+      try { localStorage.setItem(AD_GIFT_KEY, JSON.stringify({ day: questTodayStr(), n })); } catch(_){}
+      const k = rollChestItem();
+      if (k) { upg.inv[k].count = (upg.inv[k].count | 0) + 1; saveUpg(); const m = itemMeta(k);
+        showRewardToast({ icon: m.icon, title: 'FREE GIFT', sub: `${m.title} ×1` }); }
+      else { grantCoins(AD_GIFT_COIN); showRewardToast({ icon: 'coin', title: 'FREE GIFT', sub: 'Coins', coins: AD_GIFT_COIN }); }
+      try { haptic([15, 30, 15]); } catch(_){}
+      renderQuests(); updateQuestButton();
+    }, () => { if (btn) btn.disabled = false; });
+    if (!shown && btn) btn.disabled = false;
   }
   // ══════════ DAILY QUESTS ══════════
   const QUESTS_KEY = 'arc_quests_v1';
@@ -17308,6 +17362,7 @@ const ARC_DB = (() => {
       <div class="cp-day">DAY ${p.day} · ${t.name}</div>
       <div class="cp-chest">${chestSVG(t.color, 84, false)}<div class="cp-burst"></div></div>
       <div class="cp-loot">${rows.join('')}</div>
+      ${coinsN && AdProvider.available() ? `<button class="ad-x2 cp-x2" type="button">${AD_PLAY_SVG}WATCH AD · ×2 COINS</button>` : ''}
       <button class="cp-ok" type="button">COLLECT</button>
     </div>`;
     host.classList.add('open');
@@ -17315,6 +17370,16 @@ const ARC_DB = (() => {
     setTimeout(() => host.querySelector('.chest-svg')?.classList.add('open'), 650);
     setTimeout(() => host.classList.add('revealed'), 800);
     host.querySelector('.cp-ok').addEventListener('click', () => { host.classList.remove('open', 'revealed'); });
+    const x2 = host.querySelector('.cp-x2');
+    if (x2) x2.addEventListener('click', () => {
+      x2.disabled = true;
+      const shown = rewardAd('chest', () => {
+        grantCoins(coinsN); x2.remove();
+        const s = host.querySelector('.cp-row span'); if (s) s.textContent = `+${coinsN * 2} COINS`;
+        try { playCoinTing(0); haptic([15, 30, 15]); } catch(_){}
+      }, () => { x2.disabled = false; });
+      if (!shown) x2.disabled = false;
+    });
   }
   // Şerit: 10 günlük pencere (1–10, 11–20 …); geçilen günler dolu, bugün parlar, ödül günleri sandık
   function renderStreakTrack(anim) {
@@ -17482,7 +17547,7 @@ const ARC_DB = (() => {
       const claimBtn = q.claimed
         ? `<button class="quest-claim claimed" disabled>✓ DONE</button>`
         : done
-          ? `<button class="quest-claim ready" data-qi="${i}">CLAIM ${coinChip}</button>`
+          ? `<span class="quest-acts">${AdProvider.available() ? `<button class="ad-x2 quest-ad" type="button" data-qa="${i}" aria-label="Watch an ad to claim double">${AD_PLAY_SVG}×2</button>` : ''}<button class="quest-claim ready" data-qi="${i}">CLAIM ${coinChip}</button></span>`
           : `<span class="quest-chip">${coinChip}</span>`;
       const ax = QUEST_AXIS_OF[q.metric] || 'skill';
       return `<div class="quest-card ax-${ax} ${done ? 'done' : ''} ${q.claimed ? 'claimed' : ''}"${anim(i + 1)}>
@@ -17491,8 +17556,20 @@ const ARC_DB = (() => {
         <div class="quest-bottom"><div class="quest-bar-wrap"><div class="quest-bar" style="width:${pct}%"></div></div><span class="quest-progress-txt">${progTxt}</span></div>
       </div>`;
     }).join('');
-    list.innerHTML = loginCard + questCards;
+    const giftN = adGiftLeft();
+    const giftCard = AdProvider.available() ? `<div class="gift-box"${anim(2)}>
+        ${chestSVG('#ffce5a', 26, giftN === 0)}
+        <span class="gf-txt"><span class="gf-title">FREE GIFT</span>
+          <span class="gf-sub">${giftN ? `Watch a short ad for a random item · ${giftN}/${AD_GIFT_PER_DAY} left today` : 'All gifts collected · back tomorrow'}</span></span>
+        <button class="ad-x2 gf-btn" type="button"${giftN ? '' : ' disabled'}>${AD_PLAY_SVG}${giftN ? 'WATCH' : 'TOMORROW'}</button>
+      </div>` : '';
+    list.innerHTML = loginCard + giftCard + questCards;
     list.querySelectorAll('.quest-claim[data-qi]').forEach(b => b.addEventListener('click', () => claimQuest(Number(b.dataset.qi))));
+    list.querySelectorAll('.quest-ad[data-qa]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.qa); b.disabled = true;
+      if (!rewardAd('quest', () => claimQuest(i, 2), () => { b.disabled = false; })) b.disabled = false;
+    }));
+    list.querySelector('.gf-btn')?.addEventListener('click', e => claimAdGift(e.currentTarget));
     list.querySelector('.st-open')?.addEventListener('click', openStreakChest);
     list.querySelector('.dl-play')?.addEventListener('click', startDailyRun);
     // Günün birincisi + senin sıran: günün tablosundan (arka planda)
@@ -17509,12 +17586,12 @@ const ARC_DB = (() => {
       el.textContent = i >= 0 ? `#${i + 1}/${rows.length}` : `#${rows.length}+`;
     }).catch(() => setLead('OFFLINE', ''));
   }
-  function claimQuest(i) {
+  function claimQuest(i, mult = 1) {
     const q = questState.quests[i];
     if (!q || q.claimed || !questDone(q)) return;
     q.claimed = true;
-    grantCoins(q.reward);
-    try { ArcAn.track('quest_claim', { reward: q.reward }); } catch(_){}
+    grantCoins(q.reward * mult);
+    try { ArcAn.track('quest_claim', { reward: q.reward * mult, ad: mult > 1 }); } catch(_){}
     // 3 görevin hepsi alındıysa +1 bonus (günde bir kez)
     if (!questState.allBonusClaimed && questState.quests.every(x => x.claimed)) {
       questState.allBonusClaimed = true;
