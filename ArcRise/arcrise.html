@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-dCyMaWDdYMcDrH7xD40WDCnyVuToSz3ftIsNTBUQJr4=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-uABDUN0PC5ZUMiseVwu8WVbXsK+HMGk6HprwLY4JISU=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -259,9 +259,10 @@
     /* BEST: etiket + değer tek satırda */
     .hud-best { display: flex; align-items: center; gap: 6px; }
     .hud-tr .hud-best { justify-content: flex-end; }
-    /* Run'da çalışan eşyalar: mesafenin altında beyaz ikon + sağ altta bu run'da kalan hak (×N); harcanınca gri */
-    #hud-items { display: flex; justify-content: flex-end; gap: 9px; margin-top: 7px; }
-    #hud-items:empty { display: none; }
+    /* Run'da çalışan eşyalar: aktifler mesafenin altında (sağ), pasifler skorun altında (sol); beyaz ikon + sağ altta bu run'da kalan hak (×N); harcanınca gri */
+    #hud-items, #hud-items-l { display: flex; justify-content: flex-end; gap: 9px; margin-top: 7px; }
+    #hud-items-l { justify-content: flex-start; }
+    #hud-items:empty, #hud-items-l:empty { display: none; }
     .hud-it { position: relative; width: 20px; height: 20px; color: #fff; transition: color .35s, opacity .35s; }
     .hud-it svg { width: 20px; height: 20px; display: block; }
     .hud-it b { position: absolute; right: -6px; bottom: -5px; font-size: 9px; line-height: 1; font-weight: 700; letter-spacing: 0;
@@ -4395,6 +4396,7 @@
         <div class="hud-best"><span class="hud-best-lbl">BEST</span><span class="hud-sub-num" id="h-best">000</span></div>
         <div class="hud-sub-lbl" id="chal-lbl" hidden>⚔ TARGET</div>
         <div class="hud-sub-num" id="chal-num" hidden>000</div>
+        <div id="hud-items-l" aria-hidden="true"></div>
       </div>
       <div class="hud-tr">
         <div class="hud-lbl">DISTANCE</div>
@@ -16616,7 +16618,7 @@ const ARC_DB = (() => {
   let _runItems = [], _runPreboostType = null, _hudItemsSig = '';   // bu run'da çalışan eşyalar (HUD ikonları)
   // HUD eşya şeridi: her karede durum imzası hesaplanır, yalnız değişince DOM yazılır
   function hudItemsSync() {
-    const el = document.getElementById('hud-items'); if (!el) return;
+    const el = document.getElementById('hud-items'), elL = document.getElementById('hud-items-l'); if (!el || !elL) return;
     const inv = upg.inv || {};
     const used = k => k === 'shield' ? !runShield : k === 'bounce' ? runBounces <= 0
       : k === 'revive' ? (_runUsedRevive || (inv.revive?.count | 0) <= 0)
@@ -16628,7 +16630,11 @@ const ARC_DB = (() => {
     const sig = items.map(o => o.k + (o.u ? 1 : 0) + o.n).join('|');
     if (sig === _hudItemsSig) return;
     _hudItemsSig = sig;
-    el.innerHTML = items.map(o => `<span class="hud-it${o.u ? ' used' : ''}">${iconHTML(itemMeta(o.k).icon, { size: 20, color: 'currentColor' })}${o.n == null ? '' : `<b>×${o.n}</b>`}</span>`).join('');
+    // Aktif (olayla tetiklenip harcanan) sağda, pasif (run boyu çalışan) solda
+    const PASSIVE = { doubler: 1, coinrain: 1, filter: 1 };
+    const html = list => list.map(o => `<span class="hud-it${o.u ? ' used' : ''}">${iconHTML(itemMeta(o.k).icon, { size: 20, color: 'currentColor' })}${o.n == null ? '' : `<b>×${o.n}</b>`}</span>`).join('');
+    el.innerHTML = html(items.filter(o => !PASSIVE[o.k]));
+    elL.innerHTML = html(items.filter(o => PASSIVE[o.k]));
   }
   function consumeArmedConsumables() {
     _runItems = []; _runPreboostType = null; _hudItemsSig = '';
