@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-uL4aJeZHIll7P8s9kNXS0+c+/2nGigL87fJdI4XSBvc=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-hRN93kP/pGBV268SywWKQaLyij4QpkO9GuWgUdM1d/U=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -5268,7 +5268,7 @@
   4. Aşağıdaki FIREBASE_CONFIG alanını doldur
   ══════════════════════════════════════════════════════════
 -->
-<!-- ArcMusic: uyarlanabilir müzik motoru (ADAPTIVE_MUSIC/arc-music.js'in kopyası). Yalnız ?music=adaptive ile açılır. -->
+<!-- ArcMusic: uyarlanabilir müzik motoru (ADAPTIVE_MUSIC/arc-music.js'in kopyası). Oyunun tek ses sistemi (müzik + SFX). -->
 <script>
 // ArcMusic — ArcRise uyarlanabilir müzik + SFX motoru (Web Audio, ses dosyası yok)
 // Kaynak: Claude ile hazırlanan prototip (ADAPTIVE_MUSIC/prototype.html). Entegrasyon: ADAPTIVE_MUSIC/HANDOFF.md
@@ -8224,8 +8224,7 @@ const ARC_DB = (() => {
     BOOSTER_NAME.style.color = info.color;
     BOOSTER_BAR.style.background = info.color;
     BOOSTER_EL.classList.add('active');
-    duckMusic(true); // boost sırasında müzik kısılır
-    if (_arcMusic) _arcMusic.booster(dur);
+    if (_arcMusic) _arcMusic.booster(dur);   // booster parlaklığı (müzik kısılmaz)
   }
 
   function clearBooster() {
@@ -8234,7 +8233,6 @@ const ARC_DB = (() => {
     isGhost = false; hasShield = false;
     player.speed = GAME_SPEED; // GAME_SPEED is already dynamic in extreme
     BOOSTER_EL.classList.remove('active');
-    duckMusic(false);
   }
 
   function getRadius() {
@@ -8940,58 +8938,19 @@ const ARC_DB = (() => {
 
   // ── Audio ──────────────────────────────────────────────────
   // Tüm sesler Web Audio (tek AudioContext) üzerinden:
-  //  • Müzik de AudioBuffer döngüsü — <audio> öğesi iOS'ta "Şimdi Çalıyor" kartı açıyordu
-  //    (oyun kapatılınca kilit ekranında şarkı çalıyor gibi görünüyordu). Dosya küçük (~12 sn
-  //    döngü, çözülünce ~4 MB) → belleğe açmak sorun değil, döngü de boşluksuz.
   //  • Bağlam İLK dokunuşta kurulur (yalnız START'ta değil) → tutorial'dan önce hazır.
-  //  • Tampon henüz çözülmediyse ses ÇALINMAZ: <audio> klonları iOS'ta sıraya girip
-  //    sonradan toplu çalıyordu. <audio> yalnız Web Audio hiç yoksa yedek.
   //  • Uygulama arka plana gidince bağlam askıya alınır.
-  const BG_SRC = 'AUDIO/ArcRiseBGMusic.mp3';
-  const _BG_MAX = 0.7;
-  const _bgVol = () => _BG_MAX * musVol;      // müzik kaydırıcısı
-  let bgAudio = null;                        // yalnız Web Audio yoksa kullanılan yedek
-  function _fallbackAudio(url, vol) { try { const a = new Audio(url); a.volume = vol; return a; } catch(_) { return null; } }
-  let _sfxGain = null;                       // tüm dosya/sentez SFX'leri buradan (SFX kaydırıcısı)
-  let sfxCtx = null, touchBuffer = null, deadBuffer = null, musicBuffer = null;
-  let _musicGain = null, _musicSrc = null, _musicStartAt = 0, _musicOffset = 0, _musicWanted = false;
-  let _duckRAF = null;
-  // Uyarlanabilir müzik (deneme): ?music=adaptive → kodla üretilen ArcMusic motoru (müzik + oyun içi SFX).
-  // Varsayılan (parametresiz) eski mp3/wav sistemi aynen çalışır. ?music=classic eski sisteme döner; seçim hatırlanır.
-  const ADAPTIVE_MUSIC = (() => {
-    try {
-      const q = new URLSearchParams(location.search).get('music');
-      if (q === 'classic') localStorage.removeItem('arc_music');
-      else if (q === 'adaptive') localStorage.setItem('arc_music', 'adaptive');
-      return localStorage.getItem('arc_music') === 'adaptive' && typeof ArcMusic !== 'undefined';
-    } catch (_) { return false; }
-  })();
+  // Müzik ve oyun içi SFX tamamen ArcMusic motorundan (kodla sentezlenir, ses dosyası yok). Eski mp3/wav
+  // sistemi ve ?music=classic/adaptive seçimi 2026-12-08'de kaldırıldı.
+  let _sfxGain = null;                       // coin "ting" sentezi bu kazançtan geçer (SFX kaydırıcısı)
+  let sfxCtx = null, _musicWanted = false;
   let _arcMusic = null;
-  // Yetenek sesleri her iki müzik modunda çalar. Klasik modda (mp3) yalnız SFX için ayrı bir ArcMusic
-  // motoru açılır; start()/menu() hiç çağrılmadığı için müziği çalmaz.
-  let _arcSfxOnly = null;
-  function _abilityAudio() {
-    if (_arcMusic) return _arcMusic;
-    if (!sfxCtx || typeof ArcMusic === 'undefined') return null;
-    if (!_arcSfxOnly) {
-      _arcSfxOnly = ArcMusic.create(sfxCtx, sfxCtx.destination, { lite: LOWFX });
-      _arcSfxOnly.setMusicEnabled(0); _arcSfxOnly.setSfxEnabled(sfxVol);
-    }
-    return _arcSfxOnly;
-  }
+  const _abilityAudio = () => _arcMusic;     // yetenek sesleri de aynı motordan
   const AM_CHILL_FULL_CM = 1500, AM_EXTREME_FULL_CM = 7500;   // yoğunluğun tam açıldığı mesafe (Chill/Vanilla 15 m, Extreme 75 m)
   // Mesafe → müzik yoğunluğu (Chill/Vanilla 15 m'de tam; Extreme 0.3'ten 75 m'de tam)
   const _amIntensity = () => { const dCm = (distancePx / H_REF) * CM_PER_SCREEN;
     return gameMode === 'extreme' ? 0.3 + 0.7 * Math.min(1, dCm / AM_EXTREME_FULL_CM) : Math.min(1, dCm / AM_CHILL_FULL_CM); };
   const _amMode = () => ({ normal: 'chill', extreme: 'extreme', wife: 'vanilla' })[gameMode] || 'chill';
-
-  async function loadSfxBuffer(ctx, url) {
-    try {
-      const res = await fetch(url);
-      const ab  = await res.arrayBuffer();
-      return await ctx.decodeAudioData(ab);
-    } catch(e) { console.warn('[SFX]', url, e); return null; }
-  }
 
   let audioStarted = false;
   // Custom avatar: base64 data URL stored in localStorage
@@ -9020,59 +8979,24 @@ const ARC_DB = (() => {
     if (sfxCtx) { if (sfxCtx.state !== 'running') sfxCtx.resume().catch(() => {}); return; }
     try {
       sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
-      _musicGain = sfxCtx.createGain(); _musicGain.gain.value = _bgVol(); _musicGain.connect(sfxCtx.destination);
       _sfxGain = sfxCtx.createGain(); _sfxGain.gain.value = sfxVol; _sfxGain.connect(sfxCtx.destination);
-      if (ADAPTIVE_MUSIC) {   // dosya yüklenmez; motor kendi compressor/limiter'ı ile doğrudan çıkışa
-        _arcMusic = ArcMusic.create(sfxCtx, sfxCtx.destination, { lite: LOWFX });
-        _arcMusic.setMusicEnabled(musVol); _arcMusic.setSfxEnabled(sfxVol);
-        if (_musicWanted) playBgMusic();
-        return;
-      }
-      loadSfxBuffer(sfxCtx, 'AUDIO/ArcRiseTouch.wav').then(b => { touchBuffer = b; });
-      loadSfxBuffer(sfxCtx, 'AUDIO/ArcRiseDead.wav').then(b  => { deadBuffer  = b; });
-      loadSfxBuffer(sfxCtx, BG_SRC).then(b => { musicBuffer = b; if (_musicWanted) playBgMusic(); });
+      // Motor kendi compressor/limiter'ı ile doğrudan çıkışa
+      _arcMusic = ArcMusic.create(sfxCtx, sfxCtx.destination, { lite: LOWFX });
+      _arcMusic.setMusicEnabled(musVol); _arcMusic.setSfxEnabled(sfxVol);
+      if (_musicWanted) playBgMusic();
     } catch(e) { console.warn('[SFX] ctx', e); sfxCtx = null; }
   }
   // İlk dokunuşta (tutorial dahil her şeyden önce) ses bağlamını kur/aç — iOS gesture içinde ister.
   ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => initAudio(), { capture: true, passive: true }));
 
-  function playSfxBuffer(buffer, volume) {
-    if (!sfxCtx || !buffer) return false;
-    if (sfxCtx.state !== 'running') sfxCtx.resume().catch(() => {});   // iOS: 'interrupted' da olabilir (arama/bildirim sonrası)
-    const src = sfxCtx.createBufferSource();
-    src.buffer = buffer;
-    const gain = sfxCtx.createGain();
-    gain.gain.value = volume;
-    src.connect(gain);
-    gain.connect(_sfxGain || sfxCtx.destination);
-    src.start(0);
-    return true;
-  }
-  // Web Audio var ama tampon hazır değilse: sessizce atla (geç + toplu çalmasın).
-  // Web Audio hiç yoksa: <audio> yedeği.
-  const _sfxFallbacks = {};
-  function playSfx(buffer, url, vol) {
-    if (playSfxBuffer(buffer, vol)) return;
-    if (sfxCtx) return;
-    const a = _sfxFallbacks[url] || (_sfxFallbacks[url] = _fallbackAudio(url, vol));
-    if (a) { const c = a.cloneNode(); c.volume = vol * sfxVol; c.play().catch(() => {}); }
-  }
-
   // Tanı: debug panelinde ve testlerde ses durumu (telefonda "müzik yok" gibi sorunlar için)
   function _audioDiag() {
-    const _ab = (() => { const a = _arcMusic || _arcSfxOnly; return a ? a.state().abil : null; })();   // çalan yetenek sesleri (test)
-    if (ADAPTIVE_MUSIC) {
-      const st = _arcMusic ? _arcMusic.state() : null;
-      return { ctx: sfxCtx ? sfxCtx.state : 'none', music: 'adaptive', engine: st, abilitySfx: _ab, playing: _musicPlaying(), gain: _musicPlaying() ? 1 : 0,
-        musOn, wanted: _musicWanted, session: (navigator.audioSession && navigator.audioSession.type) || '-' };
-    }
-    return { ctx: sfxCtx ? sfxCtx.state : 'none', abilitySfx: _ab, music: musicBuffer ? 'ok' : (sfxCtx ? 'loading/fail' : '-'),
-      playing: !!_musicSrc, gain: _musicGain ? +_musicGain.gain.value.toFixed(2) : null, musOn, wanted: _musicWanted,
+    const st = _arcMusic ? _arcMusic.state() : null;
+    return { ctx: sfxCtx ? sfxCtx.state : 'none', music: 'adaptive', engine: st, abilitySfx: st ? st.abil : null,
+      playing: _musicPlaying(), gain: _musicPlaying() ? 1 : 0, musOn, wanted: _musicWanted,
       session: (navigator.audioSession && navigator.audioSession.type) || '-' };
   }
-  function _musicPlaying() { if (ADAPTIVE_MUSIC) { const sc = _arcMusic && _arcMusic.state().scene; return sc === 'play' || sc === 'dead'; } return _musicSrc ? true : !!(bgAudio && !bgAudio.paused); }
-  function _getMusicVol()  { return _musicGain && musicBuffer ? _musicGain.gain.value : (bgAudio ? bgAudio.volume : _bgVol()); }
-  function _setMusicVol(v) { if (_musicGain) _musicGain.gain.value = v; if (bgAudio) bgAudio.volume = v; }
+  function _musicPlaying() { const sc = _arcMusic && _arcMusic.state().scene; return sc === 'play' || sc === 'dead'; }
   // ── Müzik kuralı (tek yer) ─────────────────────────────
   // Müzik YALNIZ şu durumda çalar: oyun ekranı + tutorial dışı + müzik açık + uygulama ön planda.
   // Her giriş noktası (run başı, revive, reklamla devam, tampon geç yüklenince, müzik aç)
@@ -9082,83 +9006,34 @@ const ARC_DB = (() => {
   function musicAllowed() {
     return musOn && audioStarted && scene === 'play' && !_tutOn() && !document.hidden;   // _tutOn: TDZ güvenli tutActive
   }
-  let _fadeStopT = null;
+  let _fadeStopT = null;   // (eski mp3 fade'inden kalma; artık hep null — showScene kontrolü için tutuldu)
   // Senkron + gesture dostu (iOS'ta resume/play tıklama karesinde olmalı).
   function playBgMusic() {
     if (!musicAllowed()) { _musicWanted = false; return; }
     if (_fadeStopT) { clearTimeout(_fadeStopT); _fadeStopT = null; }   // önceki ölümün bekleyen durdurması yeni müziği kesmesin
     initAudioViz();
-    if (ADAPTIVE_MUSIC) {
-      if (!_arcMusic) { _musicWanted = true; return; }   // ilk dokunuşta bağlam kurulunca başlar
-      if (sfxCtx.state !== 'running') sfxCtx.resume().catch(() => {});
-      _musicWanted = false;
-      const sc = _arcMusic.state().scene;
-      if (sc === 'dead') _arcMusic.revive();               // revive / reklamla devam: riser + müzik geri gelir
-      else if (sc !== 'play') { _arcMusic.setIntensity(_amIntensity()); _arcMusic.start(_amMode()); }   // önce bu run'ın yoğunluğu: start() eS'i ona eşitler (önceki run'ınki taşınmaz)
-      return;
-    }
-    if (sfxCtx) {
-      if (sfxCtx.state !== 'running') sfxCtx.resume().catch(() => {});
-      if (!musicBuffer) { _musicWanted = true; return; }   // çözülünce başlar
-      if (_musicSrc) return;
-      _musicWanted = false;
-      const src = sfxCtx.createBufferSource();
-      src.buffer = musicBuffer; src.loop = true;
-      src.connect(_musicGain);
-      _musicGain.gain.value = _bgVol();
-      src.start(0, _musicOffset % musicBuffer.duration);     // kaldığı yerden
-      _musicSrc = src; _musicStartAt = sfxCtx.currentTime;
-      return;
-    }
-    if (!bgAudio) { bgAudio = _fallbackAudio(BG_SRC, _bgVol()); if (bgAudio) bgAudio.loop = true; }
-    if (bgAudio && (bgAudio.paused || bgAudio.ended)) bgAudio.play().catch(e => console.warn('[Audio] BG play:', e));
+    if (!_arcMusic) { _musicWanted = true; return; }   // ilk dokunuşta bağlam kurulunca başlar
+    if (sfxCtx.state !== 'running') sfxCtx.resume().catch(() => {});
+    _musicWanted = false;
+    const sc = _arcMusic.state().scene;
+    if (sc === 'dead') _arcMusic.revive();               // revive / reklamla devam: riser + müzik geri gelir
+    else if (sc !== 'play') { _arcMusic.setIntensity(_amIntensity()); _arcMusic.start(_amMode()); }   // önce bu run'ın yoğunluğu: start() eS'i ona eşitler (önceki run'ınki taşınmaz)
   }
 
   function stopBgMusic() {
     _musicWanted = false;
-    if (ADAPTIVE_MUSIC) { if (_arcMusic) _arcMusic.stop(); return; }
-    if (_duckRAF) { cancelAnimationFrame(_duckRAF); _duckRAF = null; }
-    if (_musicSrc) {
-      _musicOffset += sfxCtx.currentTime - _musicStartAt;    // sıradaki çalış aynı yerden
-      try { _musicSrc.stop(); } catch(_) {}
-      _musicSrc.disconnect(); _musicSrc = null;
-    }
-    if (bgAudio) bgAudio.pause();
-    _setMusicVol(_bgVol());                                  // sıradaki çalış normal seviyeden
+    if (_arcMusic) _arcMusic.stop();
   }
-
-  // ── Müzik dinamiği ──────────────────────────────────────
-  // Hedef sese kısa rampla geç (boost ducking / ölüm fade)
-  function _rampMusicTo(target, ms) {
-    if (_duckRAF) cancelAnimationFrame(_duckRAF);
-    const from = _getMusicVol(), t0 = performance.now();
-    const stepFn = () => {
-      const t = Math.min(1, (performance.now() - t0) / ms);
-      _setMusicVol(from + (target - from) * t);
-      if (t < 1) _duckRAF = requestAnimationFrame(stepFn);
-      else _duckRAF = null;
-    };
-    stepFn();
-  }
-  function duckMusic(on) {
-    if (ADAPTIVE_MUSIC) return;            // kısma yok; booster parlaklığı activateBooster'da (_arcMusic.booster)
-    if (!_musicPlaying()) return;
-    _rampMusicTo(on ? _bgVol() * 0.45 : _bgVol(), 250);
-  }
-  // Ölümde sert pause yerine 0.4s fade-out — dead SFX sting olarak öne çıkar
+  // Ölüm: bas darbesi + patlama, müzik boğulur (motorun death()'i); oyun sonu ekranı stop()
   function fadeOutMusic() {
-    _musicWanted = false;               // tampon sonradan çözülse de bu ölümde başlamasın
-    if (ADAPTIVE_MUSIC) { if (_arcMusic) _arcMusic.death(); return; }   // bas darbesi + patlama, müzik boğulur; oyun sonu ekranı stop()
-    if (!_musicPlaying()) return;
-    _rampMusicTo(0, 400);
-    if (_fadeStopT) clearTimeout(_fadeStopT);
-    _fadeStopT = setTimeout(() => { _fadeStopT = null; stopBgMusic(); }, 430);
+    _musicWanted = false;
+    if (_fadeStopT) { clearTimeout(_fadeStopT); _fadeStopT = null; }
+    if (_arcMusic) _arcMusic.death();
   }
 
   function playTouchSound() {
     if (!sfxOn) return;
-    if (ADAPTIVE_MUSIC) { if (_arcMusic) _arcMusic.tap(player.dir || 1); return; }
-    playSfx(touchBuffer, 'AUDIO/ArcRiseTouch.wav', 0.55);
+    if (_arcMusic) _arcMusic.tap(player.dir || 1);
   }
   // Game over coin "ting"i: iki kısa üçgen dalga (dörtlü aralık, klasik coin sesi); ardışık coinlerde
   // perde yarım tonlarla yükselir (en fazla yarım oktav). Ses dosyası yok — Web Audio ile üretilir.
@@ -9178,7 +9053,7 @@ const ARC_DB = (() => {
     } catch (_) {}
   }
   // Uygulama arka plana/kapanınca: tüm ses askıya alınır (arka planda çalmaz); dönünce devam.
-  function _audioPause() { try { if (sfxCtx && sfxCtx.state === 'running') sfxCtx.suspend(); } catch(_) {} if (bgAudio) bgAudio.pause(); _setAudioSession('auto'); }
+  function _audioPause() { try { if (sfxCtx && sfxCtx.state === 'running') sfxCtx.suspend(); } catch(_) {} _setAudioSession('auto'); }
   function _audioResume() { if (!audioStarted) return; _setAudioSession('playback'); try { if (sfxCtx && sfxCtx.state !== 'running') sfxCtx.resume(); } catch(_) {} }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { _audioPause(); }
@@ -12176,9 +12051,6 @@ const ARC_DB = (() => {
     spawnDeathExplosion(player.x, player.y);      // ateşli patlama efekti
     addWarp('shock', player.x, player.y);         // oyun alanını büken şok dalgası
     fadeOutMusic();                               // müzik sönerken patlama sesi öne çıkar
-    if (sfxOn && !ADAPTIVE_MUSIC) {   // uyarlanabilir müzikte ölüm sesi death() içinde
-      playSfx(deadBuffer, 'AUDIO/ArcRiseDead.wav', 1.0);
-    }
     haptic(120); // kısa darbe — uzun titreşim endGame'de
   }
 
@@ -13450,7 +13322,6 @@ const ARC_DB = (() => {
     sfxOn = sfxVol > 0;   // playTouchSound / ölüm sesi sfxOn'a bakar
     if (_sfxGain) _sfxGain.gain.value = sfxVol;
     if (_arcMusic) _arcMusic.setSfxEnabled(sfxVol);
-    if (_arcSfxOnly) _arcSfxOnly.setSfxEnabled(sfxVol);
     _volUI('sfx-vol', sfxVol);
     if (save) try { localStorage.setItem('arc_sfx_vol', String(sfxVol)); localStorage.setItem('arc_sfx', sfxOn ? '1' : '0'); } catch (_) {}
   }
@@ -13459,8 +13330,6 @@ const ARC_DB = (() => {
     musVol = typeof v === 'number' ? Math.max(0, Math.min(1, v)) : (v ? MUS_VOL_DEF : 0);
     musOn = musVol > 0;
     if (_arcMusic) _arcMusic.setMusicEnabled(musVol);
-    if (_musicGain && !_duckRAF) _musicGain.gain.value = _bgVol();
-    if (bgAudio) bgAudio.volume = _bgVol();
     _volUI('mus-vol', musVol);
     if (save) try { localStorage.setItem('arc_mus_vol', String(musVol)); localStorage.setItem('arc_mus', musOn ? '1' : '0'); } catch (_) {}
     // Oyun ortasında kapatılırsa durur, açılırsa devam eder
