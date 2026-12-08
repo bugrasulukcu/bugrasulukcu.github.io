@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-uABDUN0PC5ZUMiseVwu8WVbXsK+HMGk6HprwLY4JISU=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-iaXLHrt47ic7XTnUUcDwytjIbbWiXRaWcdkx1E4Itw8=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -7450,6 +7450,8 @@ const ARC_DB = (() => {
       // Bounce: duvar + yansıyan V yol + top
       bounce:      `<path d="M20.5 3v18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".5"/><path d="M3.5 19 18.5 12 5 4" ${S}/><circle cx="5" cy="4.6" r="2.6" ${F}/><circle cx="5" cy="4.6" r="2.6" ${S}/><path d="M16 9.5l2.5 2.5-2.5 2.5" ${S} opacity=".7"/>`,
       coinrain:    `<path d="M6.5 11a4 4 0 0 1 .6-7.9A5.2 5.2 0 0 1 17 4.2 3.5 3.5 0 0 1 17.5 11z" ${F}/><path d="M6.5 11a4 4 0 0 1 .6-7.9A5.2 5.2 0 0 1 17 4.2 3.5 3.5 0 0 1 17.5 11z" ${S}/><circle cx="7.5" cy="16" r="2" fill="currentColor"/><circle cx="16" cy="15.2" r="2" fill="currentColor"/><circle cx="12" cy="20.2" r="2" fill="currentColor"/>`,
+      // Combo Saver (combokeep): iki zincir halkası + üstte zaman çizgileri (pencere uzar)
+      combokeep:   `<rect x="2.5" y="10" width="11" height="7" rx="3.5" ${F}/><rect x="2.5" y="10" width="11" height="7" rx="3.5" ${S}/><rect x="10.5" y="10" width="11" height="7" rx="3.5" ${S}/><path d="M12 3v3M7.5 4.2l1.3 2.2M16.5 4.2l-1.3 2.2" ${S} opacity=".75"/><path d="M5 20.5h14" ${S} opacity=".5"/>`,
       preboost:    `<rect x="3.5" y="10" width="17" height="10.5" rx="1.8" ${F}/><rect x="3.5" y="10" width="17" height="10.5" rx="1.8" ${S}/><path d="M2.5 7h19v3h-19zM12 7v13.5" ${S}/><path d="M12 7C9.5 7 7.5 4 9.5 3.2 11 2.6 12 5 12 7c0-2 1-4.4 2.5-3.8C16.5 4 14.5 7 12 7z" ${S}/>`,
       filter:      `<path d="M12 11.2C10 6 5 6.3 5.2 9.3c.2 2.6 3.6 2.9 6.8 1.9zM12.8 12c5.2-2 4.9-7 1.9-6.8-2.6.2-2.9 3.6-1.9 6.8zM12 12.8c2 5.2 7 4.9 6.8 1.9-.2-2.6-3.6-2.9-6.8-1.9zM11.2 12c-5.2 2-4.9 7-1.9 6.8 2.6-.2 2.9-3.6 1.9-6.8z" ${F}/><path d="M12 11.2C10 6 5 6.3 5.2 9.3c.2 2.6 3.6 2.9 6.8 1.9zM12.8 12c5.2-2 4.9-7 1.9-6.8-2.6.2-2.9 3.6-1.9 6.8zM12 12.8c2 5.2 7 4.9 6.8 1.9-.2-2.6-3.6-2.9-6.8-1.9zM11.2 12c-5.2 2-4.9 7-1.9 6.8 2.6-.2 2.9-3.6 1.9-6.8z" ${S}/><path d="M12.6 13.5c.8 3 2 5.5 3.6 7.5" ${S}/>`,
     };
@@ -7640,6 +7642,12 @@ const ARC_DB = (() => {
            <g opacity="0"><circle cx="130" cy="40" r="9" fill="none" stroke="${C.green}" stroke-width="2.5"/>${label(170, 44, 'BOUNCE', C.green, 10)}${fade('0;0;1;0;0', '0;.73;.75;.88;1', 4)}</g>
            ${label(120, 146, '3 BOUNCES PER RUN', C.green, 9)}`);
       },
+      combokeep: () => scene(
+        `${[...Array(8)].map((_, i) => `<rect x="${34 + i * 22}" y="58" width="18" height="26" rx="4" fill="${i < 2 ? C.green : 'rgba(255,255,255,.12)'}" ${i < 2 ? 'GLOW' : ''}/>`).join('')}
+         <rect x="78" y="58" width="18" height="26" rx="4" fill="${C.green}" GLOW opacity="0">${fade('0;0;1;1;0', '0;.4;.5;.9;1', 4)}</rect>
+         <g>${label(120, 40, 'COMBO WINDOW · 2 STEPS', C.dim, 12)}${fade('1;1;0;0;1', '0;.4;.45;.95;1', 4)}</g>
+         <g opacity="0">${label(120, 40, 'COMBO WINDOW · 3 STEPS', C.green, 12)}${fade('0;0;1;1;0', '0;.45;.5;.9;1', 4)}</g>
+         ${label(120, 124, 'CHAINS BREAK LESS · ALL RUN', C.dim, 9)}`),
       coinrain: () => scene(
         `${walls()}${[46, 70, 96, 122, 148, 172, 196, 58, 110, 160, 84, 136].map((x, i) => `<circle cx="${x}" r="5.5" fill="${C.gold}" GLOW><animate attributeName="cy" values="-10;160" dur="${1.5 + (i % 3) * .3}s" begin="${-i * .23}s" repeatCount="indefinite"/></circle>`).join('')}
          ${ball(120, 120, 7)}
@@ -8319,6 +8327,7 @@ const ARC_DB = (() => {
       coinrain:  { count: 0, armed: false },  // gold ball spawn ×2
       preboost:  { count: 0, armed: false },  // run rastgele booster ile başlar
       filter:    { count: 0, armed: false },  // sadece ghost+speed booster spawn
+      combokeep: { count: 0, armed: false },  // run boyu combo penceresi 1.5× (üst 2 kademe → 3)
       // Abilities: owned + dur/cd ladder seviyeleri
       timeslow:   { owned: false, durLvl: 0, cdLvl: 0 },
       phaseburst: { owned: false, durLvl: 0, cdLvl: 0 },
@@ -8417,7 +8426,7 @@ const ARC_DB = (() => {
   function comboMul() { return runCombo >= COMBO_START ? Math.min(runCombo - (COMBO_START - 2), comboCap()) : 1; }
   // Combo penceresi (yeşil bant) açık mı, ne kadarı kaldı: 1 → yeni yeşil, 0 → kapandı
   function comboWindowFrac() {
-    const mx = comboDisplayMax(), eg = (mx - 2) / mx;
+    const mx = comboDisplayMax(), eg = (mx - (runComboKeeper ? 3 : 2)) / mx;   // Combo Saver: pencere 2 → 3 kademe (1.5×)
     return energy > eg ? Math.min(1, (energy - eg) / (1 - eg)) : 0;
   }
   let _scoreBump = 0;   // HUD: bu karede kazanılan en büyük puan (zıplama gücü)
@@ -11374,7 +11383,7 @@ const ARC_DB = (() => {
       const t = 1 - win, rc = `rgb(255,${Math.round(210 - 140 * t)},${Math.round(74 - 4 * t)})`;
       setStyle(wrap, '--rc', rc);
     }
-    const beat = gold && win > 0 && win * comboWindowSec() < 1.5;
+    const beat = gold && win > 0 && win * comboWindowSec() * (runComboKeeper ? 1.5 : 1) < 1.5;
     if (wrap._beat !== beat) { wrap._beat = beat; wrap.classList.toggle('beat', beat); }
   }
   // Combo zinciri kırıldı: biriken pot patlar, skora eklenir, sayaç sıfırlanır.
@@ -14877,6 +14886,7 @@ const ARC_DB = (() => {
       { key: 'bounce',     title: 'Bounce',       icon: 'u-bounce' },
       { key: 'filter',     title: 'Lucky Boost', icon: 'u-filter' },
       { key: 'coinrain',   title: 'Gold Rush',    icon: 'u-coinrain' },
+      { key: 'combokeep',  title: 'Combo Saver',  icon: 'u-combokeep' },
     ]},
     { title: 'ABILITIES', items: [
       { key: 'timeslow',   title: 'Time Slow',    icon: 'u-timeslow' },
@@ -15600,6 +15610,7 @@ const ARC_DB = (() => {
     coinrain:  { price: 3, max: 5, autoArm: false, desc: 'Arm it before a run: gold balls appear 4× as often, right from the start. Each one is worth lots of points.' },
     preboost:  { price: 3, max: 5, autoArm: false, desc: 'Arm it before a run to start with a random useful booster (no Tight Arc) that lasts twice as long.' },
     filter:    { price: 5, max: 3, autoArm: false, desc: 'Arm it before a run: every booster you pick up that run lasts twice as long.' },
+    combokeep: { price: 5, max: 5, autoArm: false, desc: 'Arm it before a run: the green combo window stays open 1.5× longer for the whole run, so your chains break less often.' },
   };
   const ABILITY_CFG = {
     // Cooldown SABİT 20sn (Brake hariç: 12sn — yalnız topu yavaşlatan ucuz, sık fren; Time Slow tüm oyunu
@@ -16613,6 +16624,7 @@ const ARC_DB = (() => {
   let _runShieldArmed = false;    // bu run Shield ile mi başladı (kullanılmış olsa bile) — Survivor rozeti için
   let runCoinRainActive = false;  // Gold Rush: altın spawn ×4, 0 m'den itibaren
   let runLuckyBoost = false;      // Lucky Boost ('filter' anahtarı): tüm booster'lar 2× uzun
+  let runComboKeeper = false;     // Combo Saver: combo penceresi 1.5× (bkz. comboWindowFrac)
   let _runPreboostPending = null; // beginArc sonrası activateBooster için
   const DOUBLER_RUNS = 5;         // bir Coin Doubler kaç run ×2 verir
   let _runItems = [], _runPreboostType = null, _hudItemsSig = '';   // bu run'da çalışan eşyalar (HUD ikonları)
@@ -16631,7 +16643,7 @@ const ARC_DB = (() => {
     if (sig === _hudItemsSig) return;
     _hudItemsSig = sig;
     // Aktif (olayla tetiklenip harcanan) sağda, pasif (run boyu çalışan) solda
-    const PASSIVE = { doubler: 1, coinrain: 1, filter: 1 };
+    const PASSIVE = { doubler: 1, coinrain: 1, filter: 1, combokeep: 1 };
     const html = list => list.map(o => `<span class="hud-it${o.u ? ' used' : ''}">${iconHTML(itemMeta(o.k).icon, { size: 20, color: 'currentColor' })}${o.n == null ? '' : `<b>×${o.n}</b>`}</span>`).join('');
     el.innerHTML = html(items.filter(o => !PASSIVE[o.k]));
     elL.innerHTML = html(items.filter(o => PASSIVE[o.k]));
@@ -16641,7 +16653,7 @@ const ARC_DB = (() => {
     runDoublerActive = false;
     runShield = false; _runShieldArmed = false; runBounces = 0;
     runCoinRainActive = false;
-    runLuckyBoost = false;
+    runLuckyBoost = false; runComboKeeper = false;
     _runPreboostPending = null;
     if (gameMode === 'wife' || _seeded()) return; // Wife mode coin/etki yok; günlük/meydan okumada eşya yok (adil)
     const inv = upg.inv;
@@ -16656,6 +16668,7 @@ const ARC_DB = (() => {
     _runShieldArmed = runShield || runBounces > 0;   // Survivor rozeti: ikinci şanssız
     if (inv.coinrain.armed  && inv.coinrain.count  > 0) { runCoinRainActive = true;       consume('coinrain');  }
     if (inv.filter.armed    && inv.filter.count    > 0) { runLuckyBoost = true;           consume('filter');    }
+    if (inv.combokeep && inv.combokeep.armed && inv.combokeep.count > 0) { runComboKeeper = true; consume('combokeep'); }
     if (inv.preboost.armed  && inv.preboost.count  > 0) {
       const pool = ['wide','magnet','xmult','ghost','speed'];   // işe yaramayan Narrow/Mystery yok
       _runPreboostPending = _runPreboostType = pool[Math.floor(Math.random() * pool.length)];
@@ -16666,6 +16679,7 @@ const ARC_DB = (() => {
     if (runBounces > 0) _runItems.push('bounce');
     if (runCoinRainActive) _runItems.push('coinrain');
     if (runLuckyBoost) _runItems.push('filter');
+    if (runComboKeeper) _runItems.push('combokeep');
     if (_runPreboostType) _runItems.push('preboost');
     saveUpg();
   }
