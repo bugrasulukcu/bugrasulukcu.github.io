@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-hRN93kP/pGBV268SywWKQaLyij4QpkO9GuWgUdM1d/U=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-vxW4bSGQ9yBTt+o/6+gk3AT5IsIKhQHlyD124N1SXg4=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -3925,7 +3925,7 @@
     #fake-ad .fa-sub { font-size: 9px; letter-spacing: 1px; color: rgba(255,255,255,.55); text-align: center; }
     #fake-ad .fa-claim { padding: 12px 20px; border-radius: 12px; border: 1px solid rgba(160,240,255,.8); cursor: pointer;
       background: linear-gradient(180deg, #a6efff, #3bb8e0); color: #041a24; font-family: var(--font); font-weight: 800; letter-spacing: 1.5px; }
-    #fake-ad .fa-claim[hidden] { display: none; }
+    #fake-ad .fa-claim[hidden], #fake-ad .fa-x[hidden] { display: none; }
     #go-coin-lbl { display: inline-flex; align-items: center; gap: 7px; color: #ffcc44; }
     #go-coin-ico { display: inline-flex; width: 22px; height: 22px; flex: 0 0 auto; }
     html#arc #go-coin-ico svg { width: 22px; height: 22px; filter: drop-shadow(0 0 5px rgba(255,200,60,.5)); }
@@ -7097,6 +7097,8 @@ const ARC_DB = (() => {
   //   Ödüllü: ölünce "devam et" (run başına 1), oyun sonu "coin ×2" (run başına 1),
   //   görev ödülü ×2, seri sandığı coin ×2, günlük hediye (günde 3) — hepsi oyuncu isterse (bkz. rewardAd).
   //   Geçiş: ölünce, oyun sonu ekranından önce, sıkı sınırla (bkz. maybeInterstitial).
+  // AdMob konsolu (karar 2026-12-09): "High-engagement ads" KAPALI, geçiş biriminde "non-skippable video" KAPALI →
+  //   geçiş reklamı en geç 5 sn'de atlanabilir; ödüllü reklam 5–30 sn, ödül yalnız sonuna kadar izlenince.
   // Yayından ÖNCE: AD_TESTING=false yap ve AD_UNITS'e AdMob hesabındaki gerçek reklam birimlerini yaz
   // (uygulama kimlikleri ayrıca AndroidManifest/strings.xml ve iOS Info.plist'te).
   const ADS_ENABLED = true;
@@ -7122,15 +7124,20 @@ const ARC_DB = (() => {
         return localStorage.getItem('arc_fakeads') || '';
       } catch (_) { return ''; }
     })();
-    // Sahte reklam: tam ekran "TEST AD" sayacı. ✕ her an çıkar; ödüllüde sayaç bitmeden çıkmak ödülsüzdür.
+    // Sahte reklam: tam ekran "TEST AD" sayacı, gerçek AdMob ayarlarımızı taklit eder:
+    //   ödüllü: 15–30 sn; ✕ her an var ama sayaç bitmeden çıkmak ödülsüzdür (AdMob'da da böyle)
+    //   geçiş: 15 sn video, ✕ yalnız 5. saniyeden sonra (AdMob: yüksek etkileşim + atlanamayan video KAPALI)
+    // ?fakeads=fast: kısa süreler (ödüllü 5 sn, geçiş 3 sn, ✕ hemen).
     function fakeShow(kind, done) {
-      const secs = kind === 'rewarded' ? 5 : 3;
+      const fast = FAKE === 'fast', rw = kind === 'rewarded';
+      const secs = fast ? (rw ? 5 : 3) : (rw ? 15 + Math.floor(Math.random() * 16) : 15);
+      const skipAt = rw || fast ? 0 : 5;
       const ov = document.createElement('div');
       ov.id = 'fake-ad';
-      ov.innerHTML = `<button class="fa-x" type="button" aria-label="Close ad">✕</button>
+      ov.innerHTML = `<button class="fa-x" type="button" aria-label="Close ad"${skipAt ? ' hidden' : ''}>✕</button>
         <div class="fa-card"><div class="fa-tag">TEST AD · ${kind === 'rewarded' ? 'REWARDED' : 'INTERSTITIAL'}</div>
         <div class="fa-num">${secs}</div><div class="fa-bar"><i></i></div>
-        <div class="fa-sub">${kind === 'rewarded' ? 'Watch to the end to get the reward' : 'Ad between games'}</div>
+        <div class="fa-sub">${rw ? 'Watch to the end to get the reward' : skipAt ? `Ad between games · skip in <b class="fa-skip">${skipAt}</b>` : 'Ad between games'}</div>
         <button class="fa-claim" type="button" hidden>CLAIM REWARD</button></div>`;
       document.body.appendChild(ov);
       const num = ov.querySelector('.fa-num'), bar = ov.querySelector('.fa-bar i'), claim = ov.querySelector('.fa-claim');
@@ -7139,6 +7146,7 @@ const ARC_DB = (() => {
         if (closed) return;
         const t = (performance.now() - t0) / 1000, left = Math.max(0, secs - t);
         num.textContent = String(Math.ceil(left)); bar.style.transform = `scaleX(${Math.min(1, t / secs)})`;
+        if (skipAt) { const sk = ov.querySelector('.fa-skip'); if (t >= skipAt) { ov.querySelector('.fa-x').hidden = false; if (sk) sk.parentNode.textContent = 'Ad between games · you can skip now'; } else if (sk) sk.textContent = String(Math.ceil(skipAt - t)); }
         if (left <= 0 && !finished) { finished = true; num.textContent = '✓'; if (kind === 'rewarded') claim.hidden = false; else close(); return; }
         if (!finished) requestAnimationFrame(tick);
       };
