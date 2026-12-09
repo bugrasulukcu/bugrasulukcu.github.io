@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-vxW4bSGQ9yBTt+o/6+gk3AT5IsIKhQHlyD124N1SXg4=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-XbuPvs+hEED8YfyEetay/0Y/a7I78YWAv4f4KnazI7k=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -3925,7 +3925,16 @@
     #fake-ad .fa-sub { font-size: 9px; letter-spacing: 1px; color: rgba(255,255,255,.55); text-align: center; }
     #fake-ad .fa-claim { padding: 12px 20px; border-radius: 12px; border: 1px solid rgba(160,240,255,.8); cursor: pointer;
       background: linear-gradient(180deg, #a6efff, #3bb8e0); color: #041a24; font-family: var(--font); font-weight: 800; letter-spacing: 1.5px; }
-    #fake-ad .fa-claim[hidden], #fake-ad .fa-x[hidden] { display: none; }
+    #fake-ad .fa-claim[hidden], #fake-ad .fa-x[hidden], #fake-ad .fa-confirm[hidden] { display: none; }
+    #fake-ad .fa-confirm { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); }
+    #fake-ad .fa-cf-box { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; width: min(calc(80 * var(--vw)), 300px);
+      padding: 20px 18px; border-radius: 14px; background: #1b1b22; border: 1px solid rgba(255,255,255,.18); }
+    #fake-ad .fa-cf-box b { font-size: 15px; letter-spacing: 1px; }
+    #fake-ad .fa-cf-box span { font-size: 11px; letter-spacing: .5px; color: rgba(255,255,255,.7); }
+    #fake-ad .fa-cf-act { display: flex; gap: 10px; margin-top: 8px; width: 100%; }
+    #fake-ad .fa-cf-act button { flex: 1; padding: 10px 6px; border-radius: 10px; cursor: pointer; font: inherit; font-size: 11px; letter-spacing: 1px; color: #fff;
+      background: transparent; border: 1px solid rgba(255,255,255,.3); }
+    #fake-ad .fa-cf-act .fa-cf-resume { background: #fff; color: #111; border-color: #fff; }
     #go-coin-lbl { display: inline-flex; align-items: center; gap: 7px; color: #ffcc44; }
     #go-coin-ico { display: inline-flex; width: 22px; height: 22px; flex: 0 0 auto; }
     html#arc #go-coin-ico svg { width: 22px; height: 22px; filter: drop-shadow(0 0 5px rgba(255,200,60,.5)); }
@@ -7138,12 +7147,16 @@ const ARC_DB = (() => {
         <div class="fa-card"><div class="fa-tag">TEST AD · ${kind === 'rewarded' ? 'REWARDED' : 'INTERSTITIAL'}</div>
         <div class="fa-num">${secs}</div><div class="fa-bar"><i></i></div>
         <div class="fa-sub">${rw ? 'Watch to the end to get the reward' : skipAt ? `Ad between games · skip in <b class="fa-skip">${skipAt}</b>` : 'Ad between games'}</div>
-        <button class="fa-claim" type="button" hidden>CLAIM REWARD</button></div>`;
+        <button class="fa-claim" type="button" hidden>CLAIM REWARD</button></div>
+        <div class="fa-confirm" hidden><div class="fa-cf-box"><b>Close ad?</b><span>You will lose your reward.</span>
+          <div class="fa-cf-act"><button class="fa-cf-close" type="button">CLOSE AD</button><button class="fa-cf-resume" type="button">RESUME</button></div></div></div>`;
       document.body.appendChild(ov);
       const num = ov.querySelector('.fa-num'), bar = ov.querySelector('.fa-bar i'), claim = ov.querySelector('.fa-claim');
-      const t0 = performance.now(); let finished = false, closed = false;
+      // Ödüllüde sayaç bitmeden ✕ → AdMob'daki gibi onay: "Kapatırsan ödülü alamazsın" (sayaç bu sırada durur)
+      let t0 = performance.now(), finished = false, closed = false, pausedAt = 0;
+      const cf = ov.querySelector('.fa-confirm');
       const tick = () => {
-        if (closed) return;
+        if (closed || pausedAt) return;
         const t = (performance.now() - t0) / 1000, left = Math.max(0, secs - t);
         num.textContent = String(Math.ceil(left)); bar.style.transform = `scaleX(${Math.min(1, t / secs)})`;
         if (skipAt) { const sk = ov.querySelector('.fa-skip'); if (t >= skipAt) { ov.querySelector('.fa-x').hidden = false; if (sk) sk.parentNode.textContent = 'Ad between games · you can skip now'; } else if (sk) sk.textContent = String(Math.ceil(skipAt - t)); }
@@ -7151,7 +7164,14 @@ const ARC_DB = (() => {
         if (!finished) requestAnimationFrame(tick);
       };
       const close = () => { if (closed) return; closed = true; ov.remove(); done(kind === 'rewarded' && finished); };
-      ov.querySelector('.fa-x').addEventListener('click', close);
+      ov.querySelector('.fa-x').addEventListener('click', () => {
+        if (!rw || finished) { close(); return; }
+        pausedAt = performance.now(); cf.hidden = false;
+      });
+      ov.querySelector('.fa-cf-close').addEventListener('click', close);
+      ov.querySelector('.fa-cf-resume').addEventListener('click', () => {
+        t0 += performance.now() - pausedAt; pausedAt = 0; cf.hidden = true; requestAnimationFrame(tick);
+      });
       claim.addEventListener('click', close);
       requestAnimationFrame(tick);
     }
