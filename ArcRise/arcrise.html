@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-XbuPvs+hEED8YfyEetay/0Y/a7I78YWAv4f4KnazI7k=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-jgMfAO9blIoNH9pIUlxVIDvtv5ACIrXej1457kuyX7Y=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -14239,41 +14239,35 @@ const ARC_DB = (() => {
     try { applyHomeProfileStroke(); } catch(_){}   // trace değişince ana sayfa kartı da güncellensin
   }
 
-  // Engellenen kelimeler — küfür + nefret söylemi (ırkçı hakaret, ırk/etnisite, din adları).
-  // Kullanıcı adı girişinde tamamen ENGELLENİR (yazılamaz).
-  const BAD_WORDS = [
-    // — Küfür (EN) —
-    'fuck','fuk','fuck','fucking','shit','bitch','asshole','cunt','dick','pussy','bastard','slut','whore',
-    'motherfucker','wanker','prick','bollocks','douche','retard','retarded',
-    // — Hakaret/slur (EN) —
-    'faggot','fagot','tranny','dyke','cripple','midget',
-    // — Küfür (TR) —
-    'sik','sikik','siktir','sikeyim','sikim','sikiş','sikis','amcık','amcik','amınako','aminako','amınakoyim',
-    'orospu','orospucocugu','orospuçocuğu','piç','yarrak','yarak','yarrağ','götveren','gotveren',
-    'pezevenk','pezevek','sürtük','surtuk','kahpe','kaltak','gavat','kevaşe','kevase','ibne','ibne',
-    'yavşak','yavsak','şerefsiz','serefsiz','gerizekalı','gerizekali','dangalak','puşt','amınakoy',
-    // — Irkçı hakaretler / slur'lar —
-    'nigger','nigga','nigg','n1gger','n1gga','n1gg','negro','niglet','jigaboo','chink','kike','spic','spick',
-    'gook','paki','wetback','beaner','coon','sandnigger','towelhead','raghead','redskin','kraut',
-    'zenci','gavur','aryan','nazi','hitler','soykirim','soykırım','genocide',
-    // — Irk / etnisite —
-    'arab','arap','kurd','kürt','kurdistan','kürdistan','jewish','yahudi','musevi','armenian','ermeni',
-    'greek','yunan','persian','african','asian','latino','hispanic','gypsy','cingene','çingene',
-    // — Din —
-    'muslim','müslüman','musluman','islam','islamic','islamiyet','christian','hristiyan','hıristiyan','christianity',
-    'catholic','protestant','orthodox','judaism','buddhist','budist','hinduism','atheist','ateist',
-    'sunni','sünni','shia','alevi','alawite',
-  ];
-  // Yasaklı içerik var mı? (doğrudan + boşluk/işaret/leet atlatma). True → tamamen engelle.
+  // Kullanıcı adı filtresi — küfür + hakaret/nefret söylemi, çok dilli (EN TR ES PT DE FR IT RU PL NL ID AR HI;
+  // Latin harfe çevrilmiş haliyle — isimler yalnız A-Z0-9). Kaynak liste TEK yer: aşağıdaki JSON. Değişince
+  // `node tools/gen-name-rules.mjs` firestore.rules'taki cleanName'i yeniden üretir (sunucu aynı listeyi uygular).
+  //   sub   → ismin herhangi bir yerinde geçerse (uzun, başka kelimeye karışmayan kökler)
+  //   pre   → isim bununla BAŞLIYORSA (COMPUTADORA'daki PUTA gibi masum ara eşleşmeler engellenmesin)
+  //   exact → yalnız ismin tamamı (sondaki rakamlar hariç) buysa (ASS / ASSASSIN, NAZI / NAZIM, CUM / CUMHUR)
+  //   raw   → rakamlı nefret kodları (leet çevrimi öncesi)
+  // İstemci ayrıca leet (0→O, 1→I, 3→E, 4→A, 5→S, 7→T, 8→B, 9→G…) ve harf tekrarını (FUUUCK) çözer.
+  /* NAME_FILTER_START */
+  const NAME_FILTER = {"sub":["AMCIK","AMINAKO","AMINAKOD","AMINAKOY","ANANISIK","ANANSIK","ARROMBAD","ARSCHLOCH","ASSHOLE","BANGSAT","BASTARD","BATARD","BEANER","BEHENCHOD","BENCHOD","BHENCHOD","BHOSDIK","BITCH","BLIAT","BLOWJOB","BLYAD","BLYAT","BOLLOCK","BOOB","BOUGNOUL","BUCETA","CABRON","CARALHO","CAZZO","CHINGA","CHINK","CHUPAMELA","CHUTIA","CHUTIYA","CHUTIYE","COCKSUCK","COGLION","COJON","CONCHASUMADRE","CONCHATUMADRE","CONNARD","CONNASSE","COUILLE","CULERO","CUMSHOT","CUMSLUT","CUNT","CUZAO","DANGALAK","DICKHEAD","DILDO","DOUCHE","DUMBASS","ENCULE","FAGGOT","FAGOT","FANCULO","FICKDICH","FICKEN","FICKER","FODID","FOTZE","FROCIO","FUCK","GAANDU","GANDON","GANDU","GAVAT","GERIZEKALI","GILIPOLL","GOTVEREN","HANDJOB","HIJODEPUTA","HIJOPUTA","HITLER","HUESOS","HUILO","HURENSOHN","IBNE","JACKASS","JANCOK","JANCUK","JEBAC","JIGABOO","JIZZ","KAHPE","KALTAK","KANAKE","KANKER","KEVASE","KHUY","KKK","KLOOTZAK","KONTOL","KOSOMAK","KOSUMMAK","KURWA","KUSOMAK","MADARCHOD","MADERCHOD","MAMABICHO","MAMAGUEVO","MARICON","MERDAS","MERDE","MIERDA","MINCHIA","MISSGEBURT","MISTGEBURT","MOTHERF","MUDAK","NAHUY","NEGER","NEGRE","NGENTOT","NIGG","NIGLET","NIQUETA","OROSPU","ORSPU","ORUSPU","PAEDO","PEDOPHIL","PELACUR","PENDEJ","PENIS","PEZEVEK","PEZEVENK","PIDARAS","PIDOR","PIERDOL","PIMMEL","PIZDA","PIZDEC","PIZDETS","PORN","PUKIMAK","PUNHETA","PUSSY","PUTAIN","PUTITA","PUTTANA","RAGHEAD","RAPIST","RETARD","RIMJOB","SALOPE","SANDNIG","SCHEISS","SCHLAMPE","SCHWUCHTEL","SEREFSIZ","SHARMOOTA","SHARMOUTA","SHARMUTA","SHIT","SHLUHA","SHLYUHA","SIEGHEIL","SIKERIM","SIKEYIM","SIKIK","SIKIM","SIKIS","SIKTIG","SIKTIR","SKANK","SKURWYSYN","SLUT","SPAST","STRONZA","STRONZO","SURTUK","TAPETTE","TOWELHEAD","TRANNY","TWAT","TYFUS","VADIA","VAGINA","VIADO","WANKER","WETBACK","WHORE","WICHSER","WIXER","XOXOTA","YARRAK","YARRAM","YAVSAK","YOBAN","ZAJEB","ZALUPA"],"pre":["EBAT","FODA","FODER","PEDO","PUTA","PUTO"],"exact":["AFRICAN","ALAWITE","ALEVI","AMK","AMQ","ANAL","ANUS","ARAB","ARAP","ARMENIAN","ARSCH","ARYAN","ASIAN","ASS","ATEIST","ATHEIST","BC","BITE","BSDK","BUDDHIST","BUDIST","CATHOLIC","CHRISTIAN","CHUJ","CINGENE","CIPA","COCK","CONO","COON","CORNO","CULO","CUM","DICK","ERMENI","FDP","FICK","FIGA","GAVUR","GENOCIDE","GOOK","GOT","GREEK","GYPSY","HDP","HINDU","HISPANIC","HOER","HRISTIYAN","HURE","HUY","ISLAM","ISLAMIC","JEWISH","JOTO","JUDAISM","KIKE","KRAUT","KURD","KURDISTAN","KURT","KUT","LATINO","LONTE","MC","MERDA","MUSEVI","MUSLIM","MUSLUMAN","NAZI","NEGRO","NTM","ORTHODOX","PAKI","PD","PERSIAN","PIC","PIJA","POLLA","PORRA","PROTESTANT","PUST","PUTE","RAPE","REDSKIN","SEX","SHIA","SIK","SOYKIRIM","SPIC","SPICK","SUKA","SUNNI","TERING","TITS","TROIA","VERGA","YAHUDI","YUNAN","ZENCI","ZORRA"],"raw":["1488"]};
+  /* NAME_FILTER_END */
   function hasBadWord(s) {
-    const low = (s || '').toLowerCase();
-    for (const w of BAD_WORDS) { if (low.indexOf(w) !== -1) return true; }
-    const collapsed = low
-      .replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a')
-      .replace(/[5$]/g, 's').replace(/7/g, 't')
-      .replace(/[^a-zçğıöşü]/g, '');
-    return collapsed ? BAD_WORDS.some(w => collapsed.includes(w.replace(/[^a-zçğıöşü]/g, ''))) : false;
+    const up = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!up) return false;
+    if (NAME_FILTER.raw.some(w => up.includes(w))) return true;
+    const LEET = { '0': 'O', '1': 'I', '2': 'Z', '3': 'E', '4': 'A', '5': 'S', '6': 'G', '7': 'T', '8': 'B', '9': 'G' };
+    const letters = up.replace(/[0-9]/g, '');                       // FUCK123 → FUCK, NAZI88 → NAZI
+    const leet = up.replace(/[0-9]/g, d => LEET[d]);               // F4CK → FACK, SH1T → SHIT
+    const collapse = t => t.replace(/([A-Z])\1+/g, '$1');          // FUUUCK → FUCK
+    const hit = (c, sub, pre, exact) => sub.some(w => c.includes(w)) || pre.some(w => c.startsWith(w)) || exact.includes(c);
+    const F = NAME_FILTER;
+    if ([letters, leet].some(c => c && hit(c, F.sub, F.pre, F.exact))) return true;
+    // Tekrar çözülmüş hal: yalnız çözülünce hâlâ ≥4 harf kalan kökler (BOOB → BOB, KKK → K masum isimleri yakmasın)
+    if (!_nfCol) _nfCol = {
+      sub: F.sub.map(collapse).filter(w => w.length >= 4), pre: F.pre.map(collapse).filter(w => w.length >= 4),
+      exact: F.exact.filter(w => w === collapse(w)) };
+    return [collapse(letters), collapse(leet)].some(c => c && hit(c, _nfCol.sub, _nfCol.pre, _nfCol.exact));
   }
+  let _nfCol = null;
   // DEATH TEXT — sadece KULLANICI ADI. Bu ekran yalnızca SAHİP DEĞİLKEN açılır (satın alma).
   // Satın alındıktan sonra profil sayfasındaki butona dokununca aç/kapa olur.
   function renderDeathText() {
