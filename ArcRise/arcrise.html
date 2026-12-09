@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-jgMfAO9blIoNH9pIUlxVIDvtv5ACIrXej1457kuyX7Y=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-Tr/kqsTkNOzbIlF+QA/G0HygLJBX5HSJI/vUDcaNeaY=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -2552,6 +2552,9 @@
     .rt-sub { font-size: 13.5px; letter-spacing: 1px; color: rgba(255,255,255,.72); font-weight: 400; }
     .rt-sub.all-b, .rt-sub b, #toast b { color: #fff; font-weight: 700; }
     #toast .toast-sub { display: block; margin-top: 4px; color: #fff; }
+    /* Bildirim metinleri: satırlar dengeli kırılır (tek kelime alt satırda kalmasın); ilk satır ne oldu, alt satır ne yapmalı */
+    #toast, #toast .toast-sub, .rt-title, .rt-sub, .lb-empty, .fm-empty, .upg-slots-msg, #backup-msg { text-wrap: balance; }
+    #backup-msg { white-space: pre-line; }
     #toast { font-weight: 400; }
     .rt-coin {
       display: inline-flex; align-items: center; gap: 5px; margin-top: 2px;
@@ -7891,7 +7894,7 @@ const ARC_DB = (() => {
     if (ageSel) setAgeFromYear(ageSel.value);
     if (hasBadWord(raw)) {   // küfür/nefret söylemi içeren kullanıcı adı engellenir
       document.getElementById('ps-name-input').style.borderColor = '#ff3355';
-      try { showToast("That name can't be used — try another"); } catch(_){}
+      try { showToast("That name can't be used", 'Try another one'); } catch(_){}
       return;
     }
     playerName = raw;
@@ -7910,7 +7913,7 @@ const ARC_DB = (() => {
   let _toastTimer = null;
   // Bilgi toast'ı — 5sn görünür; herhangi bir yere dokununca kapanır.
   // Bildirim metni: **…** arası kalın (önce HTML kaçırılır → kullanıcı adı güvenli)
-  const richTxt = t => esc(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const richTxt = t => esc(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');   // \n → alt satır
   function showToast(msg, sub) {   // sub: ikinci satır (beyaz)
     const el = document.getElementById('toast');
     if (!el) return;
@@ -8013,8 +8016,8 @@ const ARC_DB = (() => {
   }
   async function processAvatarFile(file) {
     if (!file) return null;
-    if (!/^image\/(png|jpe?g|webp|gif|heic|heif|avif|bmp)$/i.test(file.type || '')) { showToast('UNSUPPORTED IMAGE · USE JPG OR PNG'); return null; }
-    if (file.size > AV_FILE_MAX) { showToast('IMAGE TOO LARGE · MAX 15 MB'); return null; }
+    if (!/^image\/(png|jpe?g|webp|gif|heic|heif|avif|bmp)$/i.test(file.type || '')) { showToast('Unsupported image', 'Use a JPG or PNG'); return null; }
+    if (file.size > AV_FILE_MAX) { showToast('Image too large', 'Max 15 MB'); return null; }
     let src = null;
     try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (_) {
       try {
@@ -8026,7 +8029,7 @@ const ARC_DB = (() => {
       } catch (__) { src = null; }
     }
     if (!src || !src.width || !src.height) { showToast('COULD NOT READ IMAGE'); return null; }
-    if (src.width * src.height > AV_MAX_PIXELS) { try { src.close && src.close(); } catch (_) {} showToast('IMAGE TOO LARGE · MAX 40 MP'); return null; }
+    if (src.width * src.height > AV_MAX_PIXELS) { try { src.close && src.close(); } catch (_) {} showToast('Image too large', 'Max 40 megapixels'); return null; }
     // Denetim 64 px'e inmeden, modelin kendi çözünürlüğünde (224) yapılır — küçük resimde isabet düşer
     const side = Math.min(src.width, src.height), chk = document.createElement('canvas');
     chk.width = chk.height = 224;
@@ -8101,7 +8104,7 @@ const ARC_DB = (() => {
           customAvatarSrc = null;
           try { localStorage.removeItem('arc_avatar_custom'); localStorage.removeItem('arc_avatar_ok'); } catch {}
           try { applyProfile(); } catch (_) {}
-          showToast('PHOTO NOT ALLOWED · REMOVED');
+          showToast('Photo not allowed', 'It has been removed');
         } else if (v) { try { localStorage.setItem('arc_avatar_ok', '1'); } catch {} }
       }
       const want = sharedPhoto(), key = _photoKey(want);
@@ -12623,7 +12626,7 @@ const ARC_DB = (() => {
       if (!/^\d{4}$/.test(tag)) {
         let tags = []; try { tags = await ARC_DB.findTagsForName(name) || []; } catch(_){}
         if (tags.length === 1) tag = tags[0];
-        else { try { showToast(tags.length ? 'Multiple players share this name — add by full ID (NAME#0000) in Friends' : 'Player not found'); } catch(_){} b.disabled = false; return; }
+        else { try { (tags.length ? showToast('Several players have this name', 'Add them by full ID (NAME#0000) in Friends') : showToast('Player not found')); } catch(_){} b.disabled = false; return; }
       }
       let ok = false;
       try { ok = await sendRequestTo(name, tag, null); } catch(_){}
@@ -13000,12 +13003,12 @@ const ARC_DB = (() => {
     const rb = document.getElementById('btn-restore');
     if (bb) bb.addEventListener('click', async () => {
       const code = ARC_DB.getRecoveryCode();
-      if (!code) { show('No online account yet — play one run first.'); return; }
+      if (!code) { show('No online account yet.\nPlay one run first.'); return; }
       try {
         await navigator.clipboard.writeText(code);
-        show('Code copied! Keep it private — never share it, not even for free coins. Anyone with this code owns your account.');
+        show('Code copied!\nKeep it private. Anyone with this code owns your account, so never share it, not even for free coins.');
       } catch(_) {
-        show('Copy failed — write this down: ' + code);
+        show('Copy failed. Write this down:\n' + code);
       }
     });
     if (rb) rb.addEventListener('click', async () => {
@@ -13022,7 +13025,7 @@ const ARC_DB = (() => {
           localStorage.setItem('arc_avatar', String(r.profile.avatar | 0));
         } catch(_){}
       }
-      show('Account restored — reloading…');
+      show('Account restored.\nReloading…');
       setTimeout(() => location.reload(), 900);
     });
   })();
@@ -13234,7 +13237,7 @@ const ARC_DB = (() => {
     straight: h => { player.heading = h; beginArc(1, 1e5); },   // test: neredeyse düz gidiş (dev yarıçaplı yay)
     get bounces() { return runBounces; },
     get chests() { return { opened: [..._distChestsOpened], run: _runChestCoins, next: _nextBigCoinCm }; },
-    rewardToast(o) { showRewardToast(o); }, toast(m) { showToast(m); },
+    rewardToast(o) { showRewardToast(o); }, toast(m, s) { showToast(m, s); },
     spawnBonusHere: (ahead = 200, dx = 0, r = 14, tag) => { bonuses.push({ x: player.x + dx, y: player.y - ahead, r, tag }); },
     // Test: işaretli yeşilin topa uzaklığı (-1 = toplandı)
     tagDist: tag => { const b = bonuses.find(o => o.tag === tag); return b ? Math.round(Math.hypot(b.x - player.x, b.y - player.y)) : -1; },
@@ -13530,7 +13533,7 @@ const ARC_DB = (() => {
           return;
         }
         const ok = await ARC_DB.report('score', row, a);
-        showToast(ok ? 'Thanks — report sent' : 'Couldn\u2019t send report — try again');
+        (ok ? showToast('Report sent', 'Thanks for letting us know') : showToast('Couldn\u2019t send report', 'Please try again'));
       });
     }
     el._row = r;
@@ -13686,7 +13689,7 @@ const ARC_DB = (() => {
     // Bağlantı yok / okuma başarısız → boş liste yerine açık mesaj; hatalı veri cache'lenmesin
     if (!data || (ARC_DB.topFailed() && !(data.rows || []).length)) {
       lbCache[mode] = null;
-      document.getElementById('lb-list').innerHTML = `<div class="lb-empty">${navigator.onLine === false ? 'Offline — connect to see scores' : 'Couldn\u2019t load scores — try again'}</div>`;
+      document.getElementById('lb-list').innerHTML = `<div class="lb-empty">${navigator.onLine === false ? 'You\u2019re offline<br>Connect to see scores' : 'Couldn\u2019t load scores<br>Please try again'}</div>`;
       return;
     }
     renderLbCard('best',    data.top);
@@ -14028,7 +14031,7 @@ const ARC_DB = (() => {
       }
       const sel = () => { upg.traceColor = id; saveUpg(); renderTrace(); };
       if (traceColorOwned(id)) sel();
-      else if (isStreakTrail(id)) showToast('Login streak reward — see Daily Quests');
+      else if (isStreakTrail(id)) showToast('Login streak reward', 'Find it in Daily Quests');
       else _buyOwn('traceColorsOwned', id, traceColorPrice(id), 'Trace colour', sel);
     }));
     // Animasyon
@@ -14692,7 +14695,7 @@ const ARC_DB = (() => {
     try { renderSlots(); } catch(_){}
     try { renderUpgrades(); } catch(_){}
     updateRefundBtn();
-    try { showToast('Last purchase refunded · +' + amt); } catch(_){}
+    try { showToast('Last purchase refunded', '+' + amt + ' coins'); } catch(_){}
   }
   function updateRefundBtn() {
     const b = document.getElementById('upg-refund'); if (!b) return;
@@ -15089,7 +15092,7 @@ const ARC_DB = (() => {
   try {
     if (_themeTrial && sessionStorage.getItem('arc_theme_trial_go') === '1') {
       sessionStorage.removeItem('arc_theme_trial_go');
-      setTimeout(() => { try { startGame(); showToast(themeById(_themeTrial).name + ' trial — one run'); } catch(_) {} }, 250);
+      setTimeout(() => { try { startGame(); showToast(themeById(_themeTrial).name + ' trial', 'For one run'); } catch(_) {} }, 250);
     } else if (_themeTrial) endThemeTrial();   // deneme ortasında yeniden açılış → eski temaya dön
   } catch(_) {}
   // Tema değişimi sonrası yeniden yükleme: kaldığı yere (Settings → Themes) dön
@@ -15349,7 +15352,7 @@ const ARC_DB = (() => {
     const ownedKeys = Object.keys(ABILITY_CFG).filter(k => upg.inv?.[k]?.owned);
     let inner = `<div class="gear-picker-grid">`;
     if (!ownedKeys.length) {
-      inner += `<div class="upg-slots-msg" style="padding:6px 0">No abilities unlocked yet — unlock one in the ABILITIES list first.</div>`;
+      inner += `<div class="upg-slots-msg" style="padding:6px 0">No abilities unlocked yet.<br>Unlock one in the ABILITIES list first.</div>`;
     } else {
       for (const k of ownedKeys) {
         const meta = GEAR_GROUPS.flatMap(g => g.items).find(it => it.key === k);
@@ -16461,7 +16464,7 @@ const ARC_DB = (() => {
     gameMode = 'normal';
     try { document.getElementById('quests-modal').classList.remove('open'); } catch(_) {}
     startGame('gated');
-    try { showToast('Daily run — same course for everyone today'); } catch(_) {}
+    try { showToast('Daily run', 'Same course for everyone today'); } catch(_) {}
   }
   function endDailyMode() {
     if (!_dailyRun) return;
@@ -17735,7 +17738,7 @@ const ARC_DB = (() => {
     if (!Array.isArray(rows)) return;
     for (const c of rows) {
       if (c.to === me && c.status === 'open' && _markSeen(c.id + ':open'))
-        try { showRewardToast({ icon: 'bolt', title: 'CHALLENGE!', sub: `**${c.fromName || parseId(c.from).name}** dares you — ${CHAL_TRIES} tries to beat **${c.target}**` }); haptic([20, 40, 20]); } catch(_){}
+        try { showRewardToast({ icon: 'bolt', title: 'CHALLENGE!', sub: `**${c.fromName || parseId(c.from).name}** dares you\n${CHAL_TRIES} tries to beat **${c.target}**` }); haptic([20, 40, 20]); } catch(_){}
       if (c.from === me && c.status !== 'open' && _markSeen(c.id + ':' + c.status)) {
         const nm = parseId(c.to).name;
         try { showRewardToast({ icon: 'bolt', title: c.status === 'won' ? 'CHALLENGE BEATEN' : 'CHALLENGE HELD',
@@ -17868,8 +17871,8 @@ const ARC_DB = (() => {
     }
     startGame('gated');
     try {
-      if (c.role === 'send') showToast(`Challenge **${parseId(c.to).name}** — best of **${CHAL_TRIES}** tries on a shared course`);
-      else showToast(`Beat **${c.fromName || parseId(c.from).name}**'s **${c.target}** — try **${c.tries + 1}/${CHAL_TRIES}**`);
+      if (c.role === 'send') showToast(`Challenge **${parseId(c.to).name}**`, `Best of **${CHAL_TRIES}** tries on a shared course`);
+      else showToast(`Beat **${c.fromName || parseId(c.from).name}**'s **${c.target}**`, `Try **${c.tries + 1}/${CHAL_TRIES}**`);
     } catch(_) {}
   }
   document.getElementById('chal-start-btn').addEventListener('click', startChalRun);
@@ -17910,7 +17913,7 @@ const ARC_DB = (() => {
         if (challenges.some(x => x.id === id0) || !(o.best > 0)) { res.set(k, 'drop'); continue; }   // önceki deneme gitmiş / geçersiz
         if (now - (Number(o.seed) || 0) > CHAL_OUTBOX_MAX_AGE) {
           res.set(k, 'drop');
-          try { showToast(`Challenge to **${parseId(o.to).name}** expired — it could not be sent`); } catch(_) {}
+          try { showToast(`Challenge to **${parseId(o.to).name}** expired`, 'It could not be sent'); } catch(_) {}
           continue;
         }
         let id = false; try { id = await ARC_DB.sendChallenge(me, o.to, _sanId(playerName), myTag(), o.mode, o.best, o.seed); } catch(_) {}
@@ -17939,9 +17942,9 @@ const ARC_DB = (() => {
     c.done = true;
     const me = myId();
     if (c.role === 'send') {
-      if (c.best <= 0) { if (!quiet) try { showToast('Challenge cancelled — no score to send'); } catch(_) {} return; }
+      if (c.best <= 0) { if (!quiet) try { showToast('Challenge cancelled', 'No score to send'); } catch(_) {} return; }
       let id = false; try { id = await ARC_DB.sendChallenge(me, c.to, _sanId(playerName), myTag(), c.mode, c.best, c.seed); } catch(_) {}
-      if (!id) { c.sendFailed = true; queueChalSend(c); try { showToast('Could not send the challenge — will retry when you are online'); renderGoChal(c); } catch(_) {} return; }
+      if (!id) { c.sendFailed = true; queueChalSend(c); try { showToast('Couldn\u2019t send the challenge', 'It will be sent when you\u2019re online'); renderGoChal(c); } catch(_) {} return; }
       challenges.unshift({ id, from: me, to: c.to, fromName: _sanId(playerName), mode: c.mode, target: c.best, status: 'open', result: 0, ts: c.seed });
       try { localStorage.setItem(CHAL_KEY, JSON.stringify(challenges)); } catch(_){}
       _markSeen(id + ':open');
@@ -17970,7 +17973,7 @@ const ARC_DB = (() => {
     if (!c.done) line = c.role === 'recv'
       ? `<span>Beat <b>${who}</b>'s <b>${c.target}</b></span><span>BEST <b>${c.best}</b></span>`
       : `<span>vs <b>${who}</b></span><span>BEST <b>${c.best}</b></span>`;
-    else if (c.role === 'send') line = c.sendFailed ? `<span>Not sent — connection</span>` : c.best > 0 ? `<span>Sent to <b>${who}</b></span><span>TARGET <b>${c.best}</b></span>` : `<span>No score — not sent</span>`;
+    else if (c.role === 'send') line = c.sendFailed ? `<span>Not sent · no connection</span>` : c.best > 0 ? `<span>Sent to <b>${who}</b></span><span>TARGET <b>${c.best}</b></span>` : `<span>No score — not sent</span>`;
     else line = c.best > c.target ? `<span class="w">WON vs <b>${who}</b></span><span><b>${c.best}</b> · ${c.target}</span>` : `<span class="l">LOST vs <b>${who}</b></span><span>${c.best} · <b>${c.target}</b></span>`;
     el.innerHTML = `<span class="gc-ic">⚔</span><span class="gc-main">${line}</span><span class="gc-dots">${dots}</span>`;
     el.hidden = false;
@@ -17995,7 +17998,7 @@ const ARC_DB = (() => {
       return { id: e.id, name: p.name, tag: p.tag, score: pr.score, dist: pr.dist };
     });
     const pend = outgoingPending().map(e => { const p = parseId(e.to); return { id: e.id, name: p.name, tag: p.tag }; });
-    if (!friends.length && !pend.length) { list.innerHTML = `<div class="fm-empty">No friends yet — add someone by ID and they'll get a request to accept</div>`; return; }
+    if (!friends.length && !pend.length) { list.innerHTML = `<div class="fm-empty">No friends yet<br>Add someone by ID and they'll get a request to accept</div>`; return; }
     friends.sort((a, b) => _flSort === 'dist' ? (b.dist||0) - (a.dist||0) : (b.score||0) - (a.score||0));
     list.innerHTML = friends.map((f, i) => {
       const known = (f.score != null) || (f.dist != null);
