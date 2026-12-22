@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-6tysWy/29mpwOETiidzZ4QTlxS1sUG53SAu56h7Koy8=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-6tysWy/29mpwOETiidzZ4QTlxS1sUG53SAu56h7Koy8=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -366,7 +366,7 @@
     /* Dönen gökkuşağı çerçeve: kırpılmış katmanda konik gradyan transform ile döner (GPU). Eskiden
        --a animasyonu ana menü açıkken her karede stil hesabı + 300×82 px boyama yaptırıyordu. */
     .rb-ring { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 0; pointer-events: none; }
-    .rb-ring i { position: absolute; left: 50%; top: 50%; width: calc(100% + 40px); aspect-ratio: 1; margin: 0; translate: -50% -50%;
+    .rb-ring i { position: absolute; left: -20px; top: 50%; width: calc(100% + 40px); aspect-ratio: 1; margin: calc(-50% - 20px) 0 0;   /* 'translate' özelliği değil: WebView < 104 tanımıyor */
       background: conic-gradient(#ff2255,#ff7700,#ffe000,#7CFF7A,#00ccff,#8844ff,#ff2255);
       animation: spinRot 3s linear infinite; will-change: transform; }
     @keyframes spinA { to { --a: 360deg; } }
@@ -3926,7 +3926,8 @@
       border: 1px solid rgba(255,230,140,.9); background: linear-gradient(180deg, #ffe58a, #f5b42a); box-shadow: 0 0 12px rgba(255,190,60,.45); }
     #btn-coin-x2[hidden] { display: none; }
     #btn-coin-x2:disabled { opacity: .55; }
-    #btn-coin-x2:not([hidden]) ~ #go-coin-progress, #go-coin-top:has(#btn-coin-x2:not([hidden])) #go-coin-progress { display: none; }
+    #btn-coin-x2:not([hidden]) ~ #go-coin-progress { display: none; }
+    #go-coin-top:has(#btn-coin-x2:not([hidden])) #go-coin-progress { display: none; }   /* ayrı kural: :has'ı tanımayan WebView üsttekini de atmasın */
     html#arc #btn-coin-x2 svg { fill: #2a1a00 !important; stroke: none; filter: none; }
     /* Web TEST reklamı (?fakeads=1): gerçek reklamın yerini tutan sayaç ekranı */
     #fake-ad { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
@@ -4369,6 +4370,50 @@
     html.first-run :is(#btn-lb, #btn-quests, #btn-settings, #btn-challenge-link, #btn-friends, #home-coin-pill, #home-upgrade-btn) * { animation: none !important; }
     html.first-run :is(.fr-badge, #home .notif-dot) { display: none !important; }
   </style>
+  <!-- ══ Eski Android WebView desteği ══
+       Güncellenmemiş telefonlarda (ör. Redmi Note 8) WebView 2021-22'den kalabiliyor: color-mix (111+) ve dvh (108+)
+       tanınmayınca kurallar komple düşüyor, paneller çerçevesiz/zeminsiz kalıyordu. Yalnız o cihazlarda çalışır:
+       CSS metnindeki color-mix'i rgba(var(--c-r)…) hâline çevirir, renk değişkenlerine --x-r/-g/-b bileşenlerini ekler.
+       Yeni bir renk değişkenini color-mix'te kullanırsan NAMES'e ekle. Test: Chromium 92. -->
+  <script>
+  (function () {
+    if (!Array.prototype.at) Object.defineProperty(Array.prototype, 'at', { configurable: true, writable: true,
+      value: function (n) { n = Math.trunc(n) || 0; return this[n < 0 ? this.length + n : n]; } });
+    var ok = function (p, v) { try { return CSS.supports(p, v); } catch (_) { return false; } };
+    var noMix = !ok('color', 'color-mix(in srgb, red 50%, blue)'), noDvh = !ok('height', '1dvh');
+    if (!noMix && !noDvh) return;
+    var NAMES = ['c', 'mb', 'mbc', 'ax', 'cc', 'tc'], K = ['r', 'g', 'b'];
+    var hex = function (h) { var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(h).trim()); if (!m) return null;
+      h = m[1]; if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); };
+    var split = function (s) { var o = [], d = 0, p = 0; for (var i = 0; i < s.length; i++) { var ch = s[i];
+      if (ch === '(') d++; else if (ch === ')') d--; else if (ch === ',' && !d) { o.push(s.slice(p, i).trim()); p = i + 1; } } o.push(s.slice(p).trim()); return o; };
+    // 'var(--c, #hex)' / '#hex' / 'var(--mbc, var(--c, #hex))' → k. bileşenin ifadesi
+    var comp = function (v, k) { v = v.trim(); var h = hex(v); if (h) return String(h[k]);
+      var m = /^var\(--([\w-]+)\s*(?:,([\s\S]*))?\)$/.exec(v); if (!m) return '184';
+      return 'var(--' + m[1] + '-' + K[k] + ', ' + (m[2] ? comp(m[2], k) : '184') + ')'; };
+    var mix = function (args) {
+      var a = split(args), one = /^(var\([\s\S]*?\)|#\w+)\s+([\s\S]+)$/.exec(a[1]); if (!one) return 'transparent';
+      var p = one[2].replace(/([\d.]+)%/g, function (_, n) { return String(n / 100); }).replace(/^calc\(([\s\S]*)\)$/, '($1)'), c = one[1], to = a[2];
+      if (to === 'transparent') return 'rgba(' + [0, 1, 2].map(function (k) { return comp(c, k); }).join(', ') + ', calc(' + p + '))';
+      var t = hex(to), al = 1, m = /^rgba\(([^)]+)\)$/.exec(to); if (m) { t = m[1].split(',').map(Number); al = t[3]; }
+      if (!t) return 'transparent';
+      return 'rgba(' + [0, 1, 2].map(function (k) { return 'calc(' + comp(c, k) + ' * ' + p + ' + ' + t[k] + ' * (1 - ' + p + '))'; }).join(', ') + ', calc(' + p + ' + ' + al + ' * (1 - ' + p + ')))'; };
+    var fix = function (css) {
+      if (noDvh) css = css.replace(/1dvh/g, '1vh');
+      if (!noMix) return css;
+      css = css.replace(new RegExp('--(' + NAMES.join('|') + '):\\s*([^;}]+)', 'g'), function (all, n, v) {
+        return hex(v) || /^var\(/.test(v.trim()) ? all + K.map(function (x, k) { return '; --' + n + '-' + x + ': ' + comp(v, k); }).join('') : all; });
+      for (var i; (i = css.lastIndexOf('color-mix(')) >= 0;) { var d = 0, j = i + 9;
+        for (; j < css.length; j++) { if (css[j] === '(') d++; else if (css[j] === ')' && !--d) break; }
+        css = css.slice(0, i) + mix(css.slice(i + 10, j)) + css.slice(j + 1); }
+      return css; };
+    document.querySelectorAll('style').forEach(function (st) { if (/color-mix\(|1dvh/.test(st.textContent)) st.textContent = fix(st.textContent); });
+    if (noMix) { var sp = CSSStyleDeclaration.prototype.setProperty;      // JS'ten verilen renkler (--tc, --cc, --mbc)
+      CSSStyleDeclaration.prototype.setProperty = function (n, v, pr) { sp.call(this, n, v, pr);
+        if (n.slice(0, 2) === '--' && NAMES.indexOf(n.slice(2)) >= 0) { var h = hex(v); for (var k = 0; k < 3; k++) if (h) sp.call(this, n + '-' + K[k], String(h[k])); else this.removeProperty(n + '-' + K[k]); } }; }
+    document.documentElement.classList.add('old-wv');
+  })();
+  </script>
 </head>
 <body>
 <svg id="glow-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
