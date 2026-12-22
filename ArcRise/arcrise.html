@@ -99,7 +99,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-Tr/kqsTkNOzbIlF+QA/G0HygLJBX5HSJI/vUDcaNeaY=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-UQvsqIqTP97CUT0sjjiAZYBL9bwR+0479YkbiycQUv4=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -7233,10 +7233,12 @@ const ARC_DB = (() => {
   //   geçiş reklamı en geç 5 sn'de atlanabilir; ödüllü reklam 5–30 sn, ödül yalnız sonuna kadar izlenince.
   // Yayından ÖNCE: AD_TESTING=false yap ve AD_UNITS'e AdMob hesabındaki gerçek reklam birimlerini yaz
   // (uygulama kimlikleri ayrıca AndroidManifest/strings.xml ve iOS Info.plist'te).
+  // Android (2026-12-22): uygulama ca-app-pub-8499452449557398~5287127754, birimler aşağıda; AD_TESTING hâlâ true
+  //   (gerçek birimlerde kendi reklamına tıklamak hesabı kapattırır). iOS uygulaması AdMob'da henüz yok → iOS satırı boş.
   const ADS_ENABLED = true;
   const AD_TESTING  = true;   // true: Google test reklamları (eklenti kendi test birimlerini kullanır)
   const AD_UNITS = {
-    android: { rewarded: 'ca-app-pub-0000000000000000/0000000000', interstitial: 'ca-app-pub-0000000000000000/0000000000' },
+    android: { rewarded: 'ca-app-pub-8499452449557398/7576901670', interstitial: 'ca-app-pub-8499452449557398/6263820005' }, // AdMob: ArcRise Rewarded / ArcRise Interstitial
     ios:     { rewarded: 'ca-app-pub-0000000000000000/0000000000', interstitial: 'ca-app-pub-0000000000000000/0000000000' },
   };
   // Sözleşme: showRewarded(onDone) → reklam kapanınca onDone(ödül kazanıldı mı); showInterstitial(onDone) → kapanınca onDone().
