@@ -47,7 +47,9 @@
     //   3) writes the new version so the wipe doesn't repeat
     // Sayfanın EN BAŞINDA çalışır: ARC_DB açılışta ensureAuth() ile refresh token'ı
     // okuyor — kapı ondan sonra çalışınca eski uid tazelenip silinen token geri yazılıyordu.
-    const ARC_RESET_VERSION = 'r-2026-09-28-2';
+    // 2026-12-22: yayın öncesi son sıfırlama (Firestore ile birlikte). DİKKAT: testçiler/oyuncular geldikten
+    // sonra bunu DEĞİŞTİRME — güncellemeyi alan herkesin coin'i, eşyaları ve hesabı silinir.
+    const ARC_RESET_VERSION = 'r-2026-12-22-1';
     (() => {
       try {
         if (localStorage.getItem('arc_reset_v') === ARC_RESET_VERSION) return;
@@ -99,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ibTS/Imjj6FyLp8dBGW1XVfctx0cS3C7pA4OHMnpf6c=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-6tysWy/29mpwOETiidzZ4QTlxS1sUG53SAu56h7Koy8=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-6tysWy/29mpwOETiidzZ4QTlxS1sUG53SAu56h7Koy8=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
