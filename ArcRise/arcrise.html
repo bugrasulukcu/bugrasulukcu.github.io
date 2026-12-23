@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-eYLhrKDcDTXlI9n9jDQg86r55R8KE5J8b5+Uak0N8U8=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-N42R/eku09lkQFQcA25G3B1sX2TlDqhDr9jERc10V8c=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -417,6 +417,7 @@
     html.theme-gameboy .rb-wrap::before, html.theme-gameboy .rb-inner::after { display: none; }
     /* ══ Düşük efekt modu (iPhone düşük güç modu / zayıf cihaz — otomatik, bkz. LOWFX) ══ */
     html.lowfx .rb-wrap::before, html.lowfx .rb-inner::after, html.lowfx .mode-deco { display: none !important; }
+    html.lowfx.in-play #combo-ring *, html.lowfx.in-play .slot-icon svg, html.lowfx.in-play #hud svg { filter: none !important; }   /* her karede yeniden bulanıklaştırılıyordu */
     html.lowfx .rb-wrap, html.lowfx .rb-ring i, html.lowfx #home-av-wrap::before, html.lowfx .seg-ind { animation: none !important; }
     /* Blur yalnız oyun/game over sırasında kapanır (canvas her kare akıyor). Menüler statik olduğu için
        cam efekti orada kalır — eskiden bir kez düşük moda düşünce tüm menüler oturum boyu camsız kalıyordu. */
@@ -674,6 +675,16 @@
     .rp-box select, #ps-age { width: 100%; padding: 12px 10px; border-radius: 10px; background: rgba(255,255,255,.06); color: #fff;
       border: 1px solid rgba(255,255,255,.14); font: inherit; font-size: 13px; letter-spacing: 1.2px; }
     #ps-age { margin-top: 10px; }
+    /* Güncelleme ekranı (yalnız mağaza uygulaması) */
+    #upd-gate { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center;
+      background: rgba(4,6,10,.72); padding: 24px; }
+    #upd-gate[hidden] { display: none; }
+    #upd-gate.force { background: #080a0e; }
+    #upd-gate .rp-box { margin: 0; padding: 22px 18px 14px; }
+    #upd-gate .rp-title { font-size: 17px; color: #fff; }
+    #upd-gate .rp-sub { font-size: 12.5px; color: rgba(255,255,255,.65); margin-bottom: 10px; }
+    #upd-gate #upd-go { background: var(--green); border-color: transparent; color: #06120a; font-size: 15px; }
+    #upd-gate button[hidden] { display: none; }
     .lb-empty {
       text-align: center; padding: 32px 0;
       color: rgba(255,255,255,.35); font-size: 11.5px; letter-spacing: 1.8px;
@@ -4733,6 +4744,17 @@
     <button class="btn-danger" id="btn-reset">Delete Account &amp; Data</button>
     <div id="reset-confirm">Account deleted</div>
   </div>
+  <div id="ads-diag" hidden style="margin-top:12px;max-width:320px;font-size:8px;line-height:1.5;letter-spacing:.6px;color:rgba(255,255,255,.4);text-align:center;text-transform:none;word-break:break-word"></div>
+</div>
+
+<!-- ══ GÜNCELLEME ══ -->
+<div id="upd-gate" role="dialog" aria-modal="true" aria-labelledby="upd-title" hidden>
+  <div class="rp-box">
+    <div class="rp-title" id="upd-title">UPDATE AVAILABLE</div>
+    <div class="rp-sub" id="upd-sub"></div>
+    <button type="button" id="upd-go">UPDATE</button>
+    <button type="button" id="upd-later" class="rp-cancel">LATER</button>
+  </div>
 </div>
 
 <!-- ══ PRIVACY POLICY ══ -->
@@ -5486,6 +5508,7 @@ const ArcMusic = (() => {
 
   function create(ctx, out, opts = {}) {
     out = out || ctx.destination;
+    let lite = !!opts.lite;                              // zayıf cihaz: yankı/gecikme yok, daha az osilatör ve filtre hesabı
     const S = { mode: 'chill', scene: 'off', inten: 0, eS: 0, combo: 0, chain: 0, bpm: 96, step: 0, next: 0,
                 boostUntil: 0, slowUntil: 0, abil: [], deadAt: -1, layers: new Set(), chord: '—', timer: null, running: false };
     const G = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
@@ -5518,7 +5541,8 @@ const ArcMusic = (() => {
 
     function padNote(m, t, dur, lvl) {
       const end = t + dur + 1.2;
-      for (const det of [-9, 8]) {
+      for (const det of lite ? [0] : [-9, 8]) {
+        if (lite) lvl *= 1.6;                            // tek osilatör, benzer yükseklik
         const o = osc('sawtooth', mtof(m), t, end); o.detune.setValueAtTime(det, t);
         const g = G(0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lvl, t + 0.45);
         g.gain.setValueAtTime(lvl, t + dur); g.gain.linearRampToValueAtTime(0, end);
@@ -5543,7 +5567,7 @@ const ArcMusic = (() => {
     function snare(t, lvl) {
       const n = noiseSrc(t, t + 0.25), f = F('bandpass', 1900, 0.8), g = G(0);
       g.gain.setValueAtTime(lvl, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-      n.connect(f); f.connect(g); g.connect(drumBus); g.connect(revIn);
+      n.connect(f); f.connect(g); g.connect(drumBus); if (!lite) g.connect(revIn);
       const o = osc('triangle', 190, t, t + 0.12), g2 = G(0); g2.gain.setValueAtTime(lvl * 0.6, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
       o.connect(g2); g2.connect(drumBus);
     }
@@ -5562,7 +5586,7 @@ const ArcMusic = (() => {
       f.frequency.setValueAtTime(4200, t); f.frequency.exponentialRampToValueAtTime(700, t + dur);
       g.gain.setValueAtTime(lvl, t); g.gain.exponentialRampToValueAtTime(0.0008, end);
       o.connect(f); f.connect(g); g.connect(synthBus);
-      if (delaySend) { const s = G(delaySend); g.connect(s); s.connect(dIn); }
+      if (delaySend && !lite) { const s = G(delaySend); g.connect(s); s.connect(dIn); }
     }
     function leadNote(m, t, dur, lvl) {
       const end = t + dur + 0.3, o = osc('sawtooth', mtof(m), t, end), o2 = osc('square', mtof(m + 12), t, end);
@@ -5705,6 +5729,12 @@ const ArcMusic = (() => {
         pf = 800 + 1700 * S.eS + 380 * S.combo + (st === 'hyper' ? 600 : 0);
       }
       if (S.scene === 'play' && t < (S.slowUntil || 0)) { f = Math.min(f, 1100); pf = Math.min(pf, 700); }   // Time Slow: su altı gibi
+      if (lite) {                                       // sürekli otomasyon filtre katsayılarını her örnekte hesaplatıyor → yalnız belirgin değişimde ayarla
+        f = Math.min(f, 11000); pf = Math.min(pf, 6000);
+        if (Math.abs(f - (S.lf || 0)) > f * 0.06) { S.lf = f; musicLP.frequency.cancelScheduledValues(t); musicLP.frequency.setValueAtTime(f, t); }
+        if (Math.abs(pf - (S.lpf || 0)) > pf * 0.06) { S.lpf = pf; padLP.frequency.cancelScheduledValues(t); padLP.frequency.setValueAtTime(pf, t); }
+        return;
+      }
       musicLP.frequency.setTargetAtTime(Math.min(f, 17000), t, 0.18);
       padLP.frequency.setTargetAtTime(Math.min(pf, 6000), t, 0.25);
     }
@@ -5746,7 +5776,7 @@ const ArcMusic = (() => {
         L.add('kick');
         bass((s % 4 === 2) ? ch.b + 12 : ch.b, t, spb() * 0.9, s % 4 === 0 ? 0.24 : 0.17, 0.35 + e * 0.5); L.add('bass');
         if (s % 4 === 2) hat(t, 0.09, s === 14);
-        if (s % 2 === 1) hat(t, 0.045, false);
+        if (s % 2 === 1 && !lite) hat(t, 0.045, false);
         L.add('hats');
         if (s === 4 || s === 12) snare(t, 0.3);
         L.add('snare');
@@ -5761,7 +5791,7 @@ const ArcMusic = (() => {
         L.add('kick');
         const roll = [0, 12, 7, 12];                  // kök – oktav – beşli – oktav
         bass(ch.b + roll[s % 4], t, spb() * 0.85, s % 4 === 0 ? 0.25 : 0.18, 0.55 + e * 0.45); L.add('bass');
-        hat(t, s % 2 ? 0.05 : 0.07, s % 4 === 2 && e > 0.5);
+        if (!lite || s % 2 === 0) hat(t, s % 2 ? 0.05 : 0.07, s % 4 === 2 && e > 0.5);
         L.add('hats');
         if (fill) snare(t, 0.14 + (s - 12) * 0.05);
         else if (s === 4 || s === 12) snare(t, 0.32);
@@ -5787,17 +5817,25 @@ const ArcMusic = (() => {
       if (boost) { if (s % 2 === 0) pluck(ch.n[(s / 2) % 3] + 24, t, 0.03, 0.08, 'sawtooth', 0.3); L.add('boost'); }
     }
     function advance(until) {
+      // Ana iş parçacığı takılıp geride kaldıysa kaçan notaları ATLA: eskiden hepsi aynı anda çalınıyor, zayıf telefonda çıtırtı yapıyordu
+      if (!opts.offline) while (S.next < ctx.currentTime - 0.03) { S.next += spb(); S.step++; }
       while (S.next < until) { scheduleStep(S.next, S.step); S.step++; S.next += spb(); }
     }
     function startTimer() {
       if (opts.offline || S.timer) return;
-      S.timer = setInterval(() => advance(ctx.currentTime + 0.12), 25);
+      S.timer = setInterval(() => advance(ctx.currentTime + (lite ? 0.28 : 0.12)), 25);
     }
     const now = at => (at == null ? ctx.currentTime : at);
 
     // ── Dış arayüz ──
     const api = {
       ctx, analyser, advance,
+      // Oyun sırasında düşük efekt moduna geçilince: yankı ve gecikme zincirini sök (geri dönüş yok; sonraki açılışta karar yeniden verilir)
+      setLite() {
+        if (lite) return; lite = true; S.lf = S.lpf = 0;
+        for (const n of [padSend, revIn, rev, revOut, dIn, dly, dLP, dfb, dOut]) try { n.disconnect(); } catch (_) {}
+      },
+      get lite() { return lite; },
       state: () => ({ scene: S.scene, mode: S.mode, bpm: S.bpm, eS: S.eS, inten: S.inten, combo: S.combo, chain: S.chain, chord: S.chord, layers: [...S.layers], boost: ctx.currentTime < S.boostUntil, slow: ctx.currentTime < (S.slowUntil || 0), abil: S.abil.slice(), musicGain: +music.gain.value.toFixed(3) }),
       menu(at) {
         const t = now(at);
@@ -7347,17 +7385,38 @@ const ARC_DB = (() => {
       claim.addEventListener('click', close);
       requestAnimationFrame(tick);
     }
-    const opts = k => ({ adId: ((AD_UNITS[plat] || {})[k]) || '', isTesting: AD_TESTING, npa: isKidMode() });
+    const opts = k => ({ adId: ((AD_UNITS[plat] || {})[k]) || '', isTesting: AD_TESTING, npa: isKidMode() || forceNpa });
     const load = {
-      rewarded: () => { if (!ready || rwLoaded) return; P().prepareRewardVideoAd(opts('rewarded')).then(() => { rwLoaded = true; }, () => { rwLoaded = false; }); },
-      interstitial: () => { if (!ready || inLoaded) return; P().prepareInterstitial(opts('interstitial')).then(() => { inLoaded = true; }, () => { inLoaded = false; }); },
+      rewarded: () => { if (!ready || rwLoaded) return; P().prepareRewardVideoAd(opts('rewarded')).then(() => { rwLoaded = true; loadErr.rewarded = ''; }, e => { rwLoaded = false; again('rewarded', e); }); },
+      interstitial: () => { if (!ready || inLoaded) return; P().prepareInterstitial(opts('interstitial')).then(() => { inLoaded = true; loadErr.interstitial = ''; }, e => { inLoaded = false; again('interstitial', e); }); },
     };
+    // Reklam yüklenemezse (doldurulamadı / ağ) 30 sn'den başlayıp artan aralıkla yeniden dene
+    const loadErr = { rewarded: '', interstitial: '' }, loadN = { rewarded: 0, interstitial: 0 };
+    function again(k, e) { loadErr[k] = String((e && e.message) || e || 'error').slice(0, 60); if (loadN[k]++ < 8) setTimeout(() => load[k](), 30000 * loadN[k]); }
+    // İzin sorgusu hata verirse (AdMob'da izin mesajı yok, ağ yok…) eskiden reklamlar oturum boyu tamamen kapanıyordu.
+    // Artık: rıza gerektiren bölgede (AEA / Birleşik Krallık / İsviçre — saat diliminden) yine reklam YOK; diğer yerlerde
+    // kişiselleştirilmemiş reklamla devam.
+    let forceNpa = false, tries = 0, note = 'starting';
+    const inConsentRegion = () => { try {
+      const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (/^Europe\/(Istanbul|Moscow|Kaliningrad|Samara|Volgograd|Saratov|Astrakhan|Ulyanovsk|Kirov|Minsk|Kiev|Kyiv|Uzhgorod|Zaporozhye|Simferopol|Chisinau|Tiraspol|Belgrade|Sarajevo|Skopje|Podgorica|Tirane)$/.test(z)) return false;
+      return !z || /^(Europe|Arctic)\//.test(z) || /^(Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta)$/.test(z);
+    } catch (_) { return true; } };
     async function init() {
       if (ADS_ENABLED && FAKE) { ready = true; console.log('[Ads] web TEST modu:', FAKE); return; }
-      if (!ADS_ENABLED || plat === 'web' || !P()) return;
+      if (!ADS_ENABLED || plat === 'web' || !P() || ready) return;
+      tries++;
       try {
-        let ci = await P().requestConsentInfo();
-        if (ci.isConsentFormAvailable && ci.status === 'REQUIRED') ci = await P().showConsentForm();
+        let ci;
+        try {
+          ci = await P().requestConsentInfo();
+          if (ci.isConsentFormAvailable && ci.status === 'REQUIRED') ci = await P().showConsentForm();
+        } catch (e) {
+          console.warn('[Ads] consent', e);
+          note = 'consent: ' + String((e && e.message) || e).slice(0, 90);
+          if (inConsentRegion()) { retry(); return; }
+          forceNpa = true; ci = { canRequestAds: true, privacyOptionsRequirementStatus: '' };
+        }
         privacyRequired = ci.privacyOptionsRequirementStatus === 'REQUIRED';
         if (ci.canRequestAds) {
           if (plat === 'ios' && !isKidMode()) {   // ATT: yalnız henüz sorulmadıysa (çocuk modunda hiç sorulmaz)
@@ -7365,12 +7424,13 @@ const ARC_DB = (() => {
           }
           // Çocuk modu (13 altı / yaş bilinmiyor): çocuğa yönelik işaret + yalnız genel içerik, kişiselleştirme yok
           await P().initialize(isKidMode() ? { tagForChildDirectedTreatment: true, tagForUnderAgeOfConsent: true, maxAdContentRating: 'General' } : {});
-          ready = true;
+          ready = true; if (!forceNpa) note = 'ok';
           load.rewarded(); load.interstitial();
-        }
-      } catch (e) { console.warn('[Ads] init', e); }
+        } else note = 'consent not given';
+      } catch (e) { console.warn('[Ads] init', e); note = 'init: ' + String((e && e.message) || e).slice(0, 90); retry(); }
       try { document.getElementById('privacy-ads-btn').hidden = !privacyRequired; } catch (_) {}
     }
+    function retry() { if (tries < 6) setTimeout(init, 15000 * tries); }   // ağ sonradan gelirse
     // Tam ekran reklamı göster; kapanınca/başarısız olunca finish(ödül) bir kez çağrılır.
     function show(kind, finish) {
       if (!ready || busy) { finish(false); return; }
@@ -7399,6 +7459,8 @@ const ARC_DB = (() => {
     return {
       init,
       available: () => ready,
+      // Yalnız test döneminde (AD_TESTING) Ayarlar'ın altında görünür: reklam gelmezse nedeni okunabilsin
+      diag: () => (!AD_TESTING || plat === 'web') ? '' : `ADS ${ready ? 'ON' : 'OFF'} · ${note} · R ${rwLoaded ? 'ok' : loadErr.rewarded || '…'} · I ${inLoaded ? 'ok' : loadErr.interstitial || '…'}`,
       // Geçiş reklamı eşikleri (web hızlı test modunda gevşek)
       rules: () => FAKE === 'fast' ? { minGames: 0, runs: 1, gapMs: 10000 } : { minGames: 5, runs: 3, gapMs: 90000 },
       busy: () => busy,
@@ -7474,6 +7536,7 @@ const ARC_DB = (() => {
     if (LOWFX) return;
     LOWFX = true;
     document.documentElement.classList.add('lowfx');
+    try { if (_arcMusic) _arcMusic.setLite(); } catch (_) {}   // TDZ: açılışta _arcMusic henüz yok
     console.log('[ArcRise] düşük efekt modu açıldı');
   }
   function disableLowFx() {
@@ -7481,7 +7544,10 @@ const ARC_DB = (() => {
     LOWFX = false;
     document.documentElement.classList.remove('lowfx');
   }
-  if (GFX === 'low') enableLowFx();
+  // 'auto': iki ayrı oturumda ölçümle düşük moda düşen telefon sonraki açılışlarda baştan düşük modda başlar
+  const LOWN_KEY = 'arc_lowfx_n';
+  const _lowN = (() => { try { return +localStorage.getItem(LOWN_KEY) || 0; } catch (_) { return 0; } })();
+  if (GFX === 'low' || (GFX === 'auto' && _lowN >= 2)) enableLowFx();
   else if (GFX === 'auto') try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) enableLowFx(); } catch(_) {}
   (() => {
     const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
@@ -7500,7 +7566,7 @@ const ARC_DB = (() => {
     _fpsT += dtReal; _fpsN++; if (dtReal > 0.025) _fpsLong++;
     if (_fpsT >= 2) {
       _fpsLow = (_fpsN / _fpsT < 50 || _fpsLong / _fpsN > 0.1) ? _fpsLow + 1 : 0;
-      if (_fpsLow >= 2) enableLowFx();
+      if (_fpsLow >= 2) { enableLowFx(); try { localStorage.setItem(LOWN_KEY, String(_lowN + 1)); } catch (_) {} }
       _fpsT = 0; _fpsN = 0; _fpsLong = 0;
     }
   }
@@ -9173,15 +9239,24 @@ const ARC_DB = (() => {
   // Eskiden müzik <audio> ile çaldığı için sessiz modda da duyuluyordu. 'playback' oturumu
   // (Safari 16.4+) bunu eski davranışa döndürür; arka plana geçince bağlam zaten askıya alınır.
   function _setAudioSession(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch(_) {} }
+  // Müzik canlı sentezleniyor; eski/küçük telefonun ses iş parçacığı yetişemiyordu (Redmi Note 8: bir süre sonra çıtırtı, kesilme)
+  function weakAudio() {
+    if (!/Android/i.test(navigator.userAgent)) return false;
+    return LOWFX || (navigator.deviceMemory || 8) <= 4 || document.documentElement.classList.contains('old-wv');
+  }
   function initAudio() {
     audioStarted = true;
     _setAudioSession('playback');
     if (sfxCtx) { if (sfxCtx.state !== 'running') sfxCtx.resume().catch(() => {}); return; }
     try {
-      sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const android = /Android/i.test(navigator.userAgent), weak = weakAudio();
+      // Zayıf Android: 24 kHz (yarı işlem) + büyük tampon → çıtırtı/kesilme olmaz; dokunma sesi ~0,1 sn gecikebilir
+      try { sfxCtx = weak ? new AC({ sampleRate: 24000, latencyHint: 0.1 }) : android ? new AC({ latencyHint: 'balanced' }) : new AC(); }
+      catch (_) { sfxCtx = new AC(); }
       _sfxGain = sfxCtx.createGain(); _sfxGain.gain.value = sfxVol; _sfxGain.connect(sfxCtx.destination);
       // Motor kendi compressor/limiter'ı ile doğrudan çıkışa
-      _arcMusic = ArcMusic.create(sfxCtx, sfxCtx.destination, { lite: LOWFX });
+      _arcMusic = ArcMusic.create(sfxCtx, sfxCtx.destination, { lite: LOWFX || weak });
       _arcMusic.setMusicEnabled(musVol); _arcMusic.setSfxEnabled(sfxVol);
       if (_musicWanted) playBgMusic();
     } catch(e) { console.warn('[SFX] ctx', e); sfxCtx = null; }
@@ -9501,6 +9576,19 @@ const ARC_DB = (() => {
         px = P.x; py = P.y;
       }
     };
+    if (!wl.length) {                                   // bükülme yok: ~47 çizim yerine birkaç tane
+      ctx2.globalAlpha = alpha; ctx2.beginPath();
+      for (let y = -sz + off; y < H + sz; y += sz) { const yy = y + half; if (yy >= fadeBand && yy <= H - fadeBand) { ctx2.moveTo(0, yy); ctx2.lineTo(W, yy); } }
+      ctx2.stroke();
+      for (let y = -sz + off; y < H + sz; y += sz) {
+        const yy = y + half; if (yy >= fadeBand && yy <= H - fadeBand) continue;
+        const a = alpha * Math.max(0, (yy < fadeBand ? yy : H - yy) / fadeBand); if (a <= 0.001) continue;
+        ctx2.globalAlpha = a; ctx2.beginPath(); ctx2.moveTo(0, yy); ctx2.lineTo(W, yy); ctx2.stroke();
+      }
+      ctx2.globalAlpha = alpha * 0.75; ctx2.beginPath();
+      for (let x = 0; x < W; x += sz) { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
+      ctx2.stroke(); ctx2.restore(); return;
+    }
     for (let y = -sz + off; y < H + sz; y += sz) {
       const yy = y + half;
       // Vertical alpha taper
@@ -10327,11 +10415,13 @@ const ARC_DB = (() => {
       const gR = p.r * 2.8;
       // Soft glow halo behind the polygon
       const sat = p.sat ?? 100, lt = p.light ?? 75;
+      if (!LOWFX) {
       const g = ctx.createRadialGradient(p.x, sy, 0, p.x, sy, gR * 1.5);
       g.addColorStop(0,   `hsla(${p.hue},${sat}%,${Math.min(95, lt + 15)}%,${a * 0.4})`);
       g.addColorStop(1,   `hsla(${p.hue},${sat}%,${lt - 5}%,0)`);
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(p.x, sy, gR * 1.5, 0, Math.PI * 2); ctx.fill();
+      }
       // Solid polygon
       ctx.fillStyle = `hsla(${p.hue},${sat}%,${lt}%,${a * 0.92})`;
       drawPolygon(p.x, sy, gR, p.sides, p.rot);
@@ -10615,6 +10705,7 @@ const ARC_DB = (() => {
     const CULL = 60, offY = i => { if (trail[i].j) return true;   // kopukluk (devam noktası) — parça çizilmez
       const ya = W2S(trail[i-1].y), yb = W2S(trail[i].y);
       return (ya < -CULL && yb < -CULL) || (ya > H + CULL && yb > H + CULL); };
+    if (LOWFX) { drawTrailLow(strokeFor, offY, waveAt, thickMul, comboT, glowBoost); if (animType === 'glitter') drawGlitter(ctx, trail.length, i => ({ x: trail[i].x, y: W2S(trail[i].y) }), time, thickMul); ctx.restore(); return; }
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 1; i < trail.length; i++) {
       if (offY(i)) continue;
@@ -10639,6 +10730,28 @@ const ARC_DB = (() => {
     // 3) GLITTER — iz boyunca yanıp sönen parıltı yıldızcıkları (her 3. noktada, noktaya özgü faz)
     if (animType === 'glitter') drawGlitter(ctx, trail.length, i => ({ x: trail[i].x, y: W2S(trail[i].y) }), time, thickMul);
     ctx.restore();
+  }
+  // Düşük efekt modu: iz 8 noktalık şeritler hâlinde çizilir (kare başına ~225 yerine ~30 çizim). Renkler opak
+  // (önceden çarpılmış) → şerit ekleri üst üste binse de boncuklanmaz.
+  function drawTrailLow(strokeFor, offY, waveAt, thickMul, comboT, glowBoost) {
+    const N = 8, n = trail.length;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let pass = 0; pass < 2; pass++) for (let s = 1; s < n; s += N) {
+      const e = Math.min(n - 1, s + N - 1), m = (s + e) >> 1, t = m / (n - 1), a = trail[s - 1], b = trail[e];
+      const mul = waveAt(W2S(trail[m].y));
+      const al = Math.pow(t, 1.4) * (pass ? (0.85 + 0.15 * comboT) : (0.16 + 0.12 * comboT) * glowBoost) * mul;
+      let open = false;
+      for (let i = s; i <= e; i++) {
+        if (offY(i)) { open = false; continue; }
+        if (!open) {
+          if (ctx._lt !== pass * 1e6 + s) { ctx._lt = pass * 1e6 + s; ctx.strokeStyle = strokeFor(m, a, b, al, true); ctx.lineWidth = (1 + t * 3.8) * thickMul * (pass ? 1 : 1.9); ctx.beginPath(); }
+          ctx.moveTo(trail[i - 1].x, W2S(trail[i - 1].y)); open = true;
+        }
+        ctx.lineTo(trail[i].x, W2S(trail[i].y));
+      }
+      if (ctx._lt === pass * 1e6 + s) ctx.stroke();
+      ctx._lt = -1;
+    }
   }
   // Parıltı: nokta başına sabit faz (hash) + keskin sinüs tepesi → rastgele ama titremeyen pırıltı.
   // Oyundaki iz ve menü önizlemesi aynı çizimi kullanır.
@@ -13093,6 +13206,71 @@ const ARC_DB = (() => {
     window.addEventListener('resize', updateAllSegs);
   })();
 
+  // ── Güncelleme kontrolü (yalnız Android mağaza uygulaması) ──────────────────
+  // ARC_BUILD = android/app/build.gradle versionCode; verify-sync.js ikisinin aynı olduğunu denetler.
+  // Dosya: bugrasulukcu.github.io/arcrise-version.json → { "android": { "latest": 5, "min": 4, "strict": false } }
+  //   sürüm < min → tam ekran güncelleme; sürüm < latest → günde bir kez kapatılabilir kutu.
+  //   Zorunlu ekranda mağazaya gidip hâlâ eski sürümle dönene "PLAY ANYWAY" çıkar (Play güncellemeyi henüz
+  //   sunmuyorsa kimse kilitlenmesin); strict: true bunu kapatır. Dosya okunamazsa oyun normal açılır.
+  // Sayıları ancak yeni sürüm Play'de YAYINDAYKEN yükselt.
+  const ARC_BUILD = 4;
+  const AppUpdate = (() => {
+    const URL_ = 'https://bugrasulukcu.github.io/arcrise-version.json', STORE = 'market://details?id=com.arcrise.game';
+    let info = null, last = -1e9, tried = false, skipped = 0;
+    const el = () => document.getElementById('upd-gate');
+    const native = () => { try { return window.Capacitor.getPlatform() === 'android'; } catch (_) { return false; } };
+    const num = v => Number.isInteger(v) && v > 0 ? v : 0;
+    const forced = () => !!info && ARC_BUILD < info.min && skipped < info.min;
+    async function check() {
+      if (!native() || performance.now() - last < 60000) return;
+      last = performance.now();
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+      try {
+        const r = await fetch(`${URL_}?t=${Date.now()}`, { cache: 'no-store', credentials: 'omit', signal: ac.signal });
+        const a = r.ok && (await r.json()).android;
+        if (a) info = { latest: num(a.latest), min: num(a.min), strict: a.strict === true };
+      } catch (_) { last = -1e9; } finally { clearTimeout(t); }
+      show();
+    }
+    function show() {
+      if (!info || scene !== 'home') return;
+      const f = forced();
+      if (!f) {
+        if (ARC_BUILD >= info.latest || skipped >= info.latest) { el().hidden = true; return; }
+        let seen = ''; try { seen = localStorage.getItem('arc_upd_seen') || ''; } catch (_) {}
+        const key = `${info.latest}:${new Date().toDateString()}`;
+        if (seen === key) return;
+        try { localStorage.setItem('arc_upd_seen', key); } catch (_) {}
+      }
+      el().classList.toggle('force', f);
+      document.getElementById('upd-title').textContent = f ? 'UPDATE REQUIRED' : 'UPDATE AVAILABLE';
+      document.getElementById('upd-sub').textContent = f && tried
+        ? 'If Google Play shows no Update button yet, try again in a few minutes.'
+        : 'A new version of ArcRise is ready. Your progress is kept.';
+      const later = document.getElementById('upd-later');
+      later.textContent = f ? 'PLAY ANYWAY' : 'LATER';
+      later.hidden = f && (!tried || info.strict);
+      el().hidden = false;
+    }
+    document.getElementById('upd-go').addEventListener('click', () => { tried = true; window.open(STORE, '_blank'); });
+    document.getElementById('upd-later').addEventListener('click', () => { skipped = Math.max(info.latest, info.min); el().hidden = true; });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { show(); check(); } });
+    setTimeout(check, 0);
+    return { show, back() {   // geri tuşu: zorunluysa uygulamadan çık, değilse kapat
+      if (el().hidden) return null;
+      if (el().classList.contains('force')) return 'exit';
+      document.getElementById('upd-later').click(); return 'ok';
+    } };
+  })();
+
+  // Test dönemi tanı satırı (AD_TESTING açıkken, yalnız uygulamada): Ayarlar'ın en altında
+  function showDiag() {
+    const el = document.getElementById('ads-diag'); if (!el) return;
+    const t = AdProvider.diag(); el.hidden = !t; if (!t) return;
+    const wv = (/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || '?';
+    el.textContent = `v${ARC_BUILD} · ${t} — WebView ${wv} · ${_fpsCur || '?'} fps${LOWFX ? ' low' : ''} · audio ${sfxCtx ? Math.round(sfxCtx.sampleRate / 1000) + 'k' : '-'}${_arcMusic && _arcMusic.lite ? ' lite' : ''}`;
+    if (scene === 'settings') setTimeout(() => { if (scene === 'settings') showDiag(); }, 2000);
+  }
   function showScene(s) {
     if (_dailyRun && s !== 'play' && s !== 'over') endDailyMode();   // günlükten çıkış → normal mod geri
     if (_activeChal && s !== 'play' && s !== 'over') {   // meydan okumadan çıkış
@@ -13115,6 +13293,8 @@ const ARC_DB = (() => {
     hudEl.classList.toggle('active',          s === 'play');
     document.body.classList.toggle('over-blur', s === 'over');
     if (s === 'home') { applyProfile(); }
+    if (s === 'settings') showDiag();
+    if (s === 'home') setTimeout(() => AppUpdate.show(), 0);
     updateAllSegs();
   }
 
@@ -18329,6 +18509,7 @@ const ARC_DB = (() => {
   let _backRunT = -1e9;
   window.ArcBack = () => {
     if (document.getElementById('fake-ad')) return 'ok';
+    const upd = AppUpdate.back(); if (upd) return upd;
     // En üstteki açık pencere: önce z-index, eşitse HTML'de sonra gelen
     const zi = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
     const top = [...document.querySelectorAll('[id$="-modal"].open, #chal-intro.open, .rp-sheet:not([hidden])')]
