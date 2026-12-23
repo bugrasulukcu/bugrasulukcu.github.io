@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-+ldy3lk3DRYYGZM+4N5ycOzUyU+Sj3qrSTeWbtliZbA=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-eYLhrKDcDTXlI9n9jDQg86r55R8KE5J8b5+Uak0N8U8=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -9256,8 +9256,15 @@ const ARC_DB = (() => {
   function _audioPause() { try { if (sfxCtx && sfxCtx.state === 'running') sfxCtx.suspend(); } catch(_) {} _setAudioSession('auto'); }
   function _audioResume() { if (!audioStarted) return; _setAudioSession('playback'); try { if (sfxCtx && sfxCtx.state !== 'running') sfxCtx.resume(); } catch(_) {} }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { _audioPause(); }
-    else { _audioResume(); if (scene === 'play' && running) playBgMusic(); }
+    if (document.hidden) {
+      _audioPause();
+      // Run sırasında uygulamadan çıkıldı → dondur; dönünce 3→1 sayım (dokunulmazlık yok: engelden kaçma hilesi olmasın)
+      if (scene === 'play' && running && !tutActive && dyingT < 0) { running = false; _bgPaused = true; }
+    } else {
+      _audioResume();
+      if (scene === 'play' && (_bgPaused || resumeCountdown > 0)) resumeCountdown = RESUME_SEC;
+      if (scene === 'play' && (running || resumeCountdown > 0)) playBgMusic();
+    }
   });
   window.addEventListener('pagehide', _audioPause);
   try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } } catch(_) {}
@@ -11163,7 +11170,7 @@ const ARC_DB = (() => {
     started = false; running = false;
     _reviveOffered = false; _lastSafePos = null;
     dyingT = -1; cancelRoulette(); _deathInfo = null; _easeT = -1;
-    _statsCounted = false; _adContinueUsed = false; _adDoubleUsed = false; resumeCountdown = 0; _resumeGoT = 0;
+    _statsCounted = false; _adContinueUsed = false; _adDoubleUsed = false; resumeCountdown = 0; _bgPaused = false; _resumeGoT = 0;
     _runStartTs = performance.now();
     _runUsedRevive = false; _runCmBanked = 0; runCombo = 0; _runMaxCombo = 0; _comboStreak = 0; _comboPopT = 0; _comboPot = 0; _runNearMiss = 0; _runThreads = 0;
     _nextBigCoinCm = 250; _runBigCoins = 0; _runBigBanked = 0; _runChestCoins = 0; _runChestBanked = 0;
@@ -12278,6 +12285,7 @@ const ARC_DB = (() => {
     try { ArcAn.track('ad_inter', {}); } catch(_){}
     AdProvider.showInterstitial(() => then());
   }
+  let _bgPaused = false;          // run, uygulama arka plana alındığı için mi donuk
   let resumeCountdown = 0;        // reklamla / Revive ile dönünce topun üstünde 3→1 geri sayım (sn)
   let _resumeGoT = 0;             // sayım bitince kısa "GO" parlaması (sn)
   const RESUME_SEC = 3;
@@ -12330,7 +12338,7 @@ const ARC_DB = (() => {
     placeForResume();
     // Enerji bitip ölündüyse enerji 0'da kalıyor ve bir sonraki karede tekrar ölünüyordu
     // (bilet boşa gidiyordu). Reklamla devamdaki gibi toparla.
-    energy = Math.max(energy, 0.6); graceTimer = 0;
+    energy = 1; graceTimer = 0;   // tam enerji: oyuncunun kendi tavanından (8 + yükseltme) başlar; 0.6 iken 5'ten başlıyor, yeşile yetişilmiyordu
     // Reklamla devamdaki gibi: top donuk, üstünde 3→1 sayım; sayım + 1 sn dokunulmaz (aktif Ghost'u kesmez)
     isGhost = true;
     running = false; resumeCountdown = RESUME_SEC;
@@ -12895,14 +12903,14 @@ const ARC_DB = (() => {
     const dt = dtRaw * slow;
     ARC_BOT.frame(dtRaw); // test otopilotu (aktifse): kaçış/flip kararı + auto-restart
     // Cooldown ve aktif ability gerçek zaman ile ilerler (slow'a tabi değil)
-    if (activeAbility) {
+    if (activeAbility && resumeCountdown <= 0) {   // geri sayımda yetenek süresi yanmaz
       activeAbility.t -= dtRaw;
       if (activeAbility.t <= 0) {
         const k = activeAbility.key; activeAbility = null;
         try { const a = _abilityAudio(); if (a && scene === 'play' && running) a.abilityEnd(k); } catch(_) {}
       }
     }
-    for (let i = 0; i < slotCD.length; i++) if (slotCD[i] > 0) {
+    for (let i = 0; i < slotCD.length; i++) if (slotCD[i] > 0 && resumeCountdown <= 0) {   // geri sayımda dolmaz (çık-gir ile bedava dolmasın)
       slotCD[i] = Math.max(0, slotCD[i] - dtRaw);
       if (slotCD[i] === 0 && scene === 'play' && running) { try { const a = _abilityAudio(); if (a) a.abilityReady(); } catch(_) {} }   // yetenek yeniden hazır
     }
@@ -12989,7 +12997,8 @@ const ARC_DB = (() => {
       resumeCountdown = Math.max(0, resumeCountdown - dtRaw);
       if (resumeCountdown === 0) {
         running = true; _resumeGoT = 0.55;
-        setTimeout(() => { if (scene === 'play' && boosterType !== 'ghost') isGhost = false; }, 1000);
+        if (_bgPaused) _bgPaused = false;   // arka plandan dönüş: Ghost durumu neyse o kalır
+        else setTimeout(() => { if (scene === 'play' && boosterType !== 'ghost') isGhost = false; }, 1000);
       }
     }
 
@@ -17117,7 +17126,7 @@ const ARC_DB = (() => {
   function continueAfterAd() {
     _adContinueUsed = true;
     placeForResume();
-    energy = Math.max(energy, 0.6); // ölüme combo bitmişken dönmek anlamsız olmasın
+    energy = 1;   // tam enerji: oyuncunun kendi tavanından (8 + yükseltme) başlar
     graceTimer = 0;
     showScene('play');
     isGhost = true; // geri sayım boyunca + dönüş sonrası kısa dokunulmazlık
