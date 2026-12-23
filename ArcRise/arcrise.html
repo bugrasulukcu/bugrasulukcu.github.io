@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-+eewnETkzSTg4m83yw+0dPaDctmyWTJGjYl6LEywtlc=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-YCBinIMMBOB/IL1JOoWDbvDU/DEhZucbjMBhC02oYbg=' 'sha256-+ldy3lk3DRYYGZM+4N5ycOzUyU+Sj3qrSTeWbtliZbA=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -11162,7 +11162,7 @@ const ARC_DB = (() => {
     graceTimer = 0; pbCrossed = false; pbFadeT = 0;
     started = false; running = false;
     _reviveOffered = false; _lastSafePos = null;
-    dyingT = -1; cancelRoulette(); _deathInfo = null;
+    dyingT = -1; cancelRoulette(); _deathInfo = null; _easeT = -1;
     _statsCounted = false; _adContinueUsed = false; _adDoubleUsed = false; resumeCountdown = 0; _resumeGoT = 0;
     _runStartTs = performance.now();
     _runUsedRevive = false; _runCmBanked = 0; runCombo = 0; _runMaxCombo = 0; _comboStreak = 0; _comboPopT = 0; _comboPot = 0; _runNearMiss = 0; _runThreads = 0;
@@ -11875,7 +11875,7 @@ const ARC_DB = (() => {
       // Wall Forgiveness: her seviye 1px collision yumuşatma
       const wallTol = gUpg('wallSoft');
       if (player.x - player.r + wallTol < walls.left || player.x + player.r - wallTol > walls.right) {
-        if (gameMode === 'wife') {            // Vanilla: duvarda ölüm yok → seker
+        if (gameMode === 'wife' || (_easeT >= 0 && _easeT < EASE_WALL_S)) {   // Vanilla / tutorial'dan yeni çıkış: duvarda ölüm yok → seker
           bounceOffWall();
         } else if (runBounces > 0) {          // Bounce eşyası: duvardan aynalı seker
           useBounce(player.x < (walls.left + walls.right) / 2 ? walls.left : walls.right, player.y);
@@ -12051,6 +12051,10 @@ const ARC_DB = (() => {
   //   5 GO     — kesintisiz gerçek run'a geçiş
   let tutActive = false;
   let tutStage  = 0;       // 0 = kapalı, 1..5
+  // Tutorial → gerçek run: hız birden %60'tan %100'e çıkınca oyuncu duvara çarpıyordu. EASE_S boyunca yumuşak hızlanır,
+  // ilk EASE_WALL_S sn duvar öldürmez (sektirir).
+  const EASE_S = 4, EASE_WALL_S = 2.5;
+  let _easeT = -1;         // -1 = kapalı
   let _tutStageT = 0;      // sahne süresi (s)
   let tutReady   = false;  // dokunuş bekleniyor mu (1 ve 3)
   let _tutTimers = [];
@@ -12219,7 +12223,8 @@ const ARC_DB = (() => {
     nextSpawnY = player.y - H; lastBonusY = player.y - H;
       // Gerçek run başlıyor → takılı item'lar START'taki gibi devreye girer (eskiden atlanıyordu)
       consumeArmedConsumables();
-      beginArc(-player.dir || 1, getRadius());
+      _easeT = 0;
+      beginArc(awaySign(player.x < W / 2 ? 1 : -1, 0), getRadius());   // yakın duvardan uzağa, ortaya doğru kıvrıl
       spawnAhead(); // buffer'ı hemen doldur
       started = true; running = true;
       try { ArcAn.runStart({ mode: gameMode, daily: 0, challenge: 0, after_tutorial: 1 }); } catch(_){}
@@ -12877,6 +12882,11 @@ const ARC_DB = (() => {
     let slow = 1.0;
     if (activeAbility && activeAbility.key === 'timeslow') slow *= 0.5;
     if (tutActive) slow *= 0.6;   // tutorial pratiği yavaş çekimde
+    else if (_easeT >= 0) {
+      const k = Math.min(1, _easeT / EASE_S);
+      slow *= 0.6 + 0.4 * k * k * (3 - 2 * k);
+      if (scene === 'play' && running) _easeT = k >= 1 ? -1 : _easeT + dtRaw;
+    }
     // Ölüm: oyuncu donar, patlama efekti oynar, ~0.55s sonra gerçek endGame
     if (dyingT >= 0) {
       dyingT += dtRaw;
@@ -13446,7 +13456,7 @@ const ARC_DB = (() => {
     get bonus() { return scoreBonus; },
     get combo() { return { n: runCombo, mul: comboMul(), cap: comboCap() }; },
     setCombo: n => { runCombo = n; energy = 1; },
-    get startCrossed() { return _startCrossed; }, set preStartT(v) { _preStartT = v; },
+    get startCrossed() { return _startCrossed; }, get easeT() { return _easeT; }, set easeT(v) { _easeT = v; }, toWall: () => { player.x = walls.left - 4; beginArc(awaySign(-1, 0), player.radius || 100); }, get dying() { return dyingT; }, set preStartT(v) { _preStartT = v; },
     get energy() { return +energy.toFixed(3); }, get floorY() { return Math.round(floorY()); }, get startLineCssY() { return W2S(distOriginY()) * ((hudEl.clientHeight || H) / H); }, get floorIsBottom() { return Math.abs(floorY() - S2W(H - 4)) < 1; },
     get lastSafe() { return _lastSafePos && { x: Math.round(_lastSafePos.x), y: Math.round(_lastSafePos.y) }; },
     get trailJumps() { return trail.filter(p => p.j).length; },
@@ -18305,6 +18315,41 @@ const ARC_DB = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && scene !== 'play') checkDailyKing(); });
 
   updateQuestButton();
+
+  // ── Geri tuşu (Android) — MainActivity çağırır. 'ok' = oyun halletti, 'exit' = uygulama arka plana gitsin ──
+  let _backRunT = -1e9;
+  window.ArcBack = () => {
+    if (document.getElementById('fake-ad')) return 'ok';
+    // En üstteki açık pencere: önce z-index, eşitse HTML'de sonra gelen
+    const zi = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
+    const top = [...document.querySelectorAll('[id$="-modal"].open, #chal-intro.open, .rp-sheet:not([hidden])')]
+      .reduce((a, el) => (!a || zi(el) >= zi(a)) ? el : a, null);
+    if (top) {
+      if (top.id === 'revive-modal' || top.id === 'age-sheet') return 'ok';   // bilinçli seçim gerekir
+      const btn = [...top.querySelectorAll('.modal-back, #upg-back-arrow, [id$="-cancel"], [id$="-back"], [id$="-close"], [data-a="close"]')]
+        .find(b => b.offsetParent !== null);
+      (btn || top).click();                                                    // düğmesi yoksa arka plana dokunmuş gibi
+      return 'ok';
+    }
+    if (scene === 'settings') { document.getElementById('settings-back').click(); return 'ok'; }
+    if (scene === 'over') { showScene('home'); return 'ok'; }
+    if (scene === 'play') {
+      if (dyingT >= 0 || resumeCountdown > 0) return 'ok';
+      const now = performance.now();
+      if (now - _backRunT > 2500) {                                            // yanlışlıkla basış run'ı bitirmesin
+        _backRunT = now;
+        showToast(tutActive ? 'Press back again to skip the tutorial' : 'Press back again to end the run');
+        return 'ok';
+      }
+      _backRunT = -1e9;
+      document.getElementById('toast')?.classList.remove('show');
+      if (tutActive) { _tutWantsPlay = false; endTutorial(); }
+      else if (gameMode === 'wife') _vxBtn.click();
+      else { running = false; fadeOutMusic(); _proceedEndGame(); }
+      return 'ok';
+    }
+    return 'exit';
+  };
 
   // ── Back to Menu: 2s hold required (with visual fill) ─────
   (() => {
