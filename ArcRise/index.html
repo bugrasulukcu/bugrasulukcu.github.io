@@ -3,20 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="refresh" content="0; url=./arcrise.html?v=20261001e">
-  <link rel="canonical" href="./arcrise.html">
-  <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
   <title>ArcRise</title>
-  <script>
-    // Davet linklerindeki ?ref= ve #hash korunur. ?v=<timestamp> ile arcrise.html
-    // HER açılışta TAZE çekilir — böylece tarayıcı cache'i yüzünden eski sürüm
-    // (ve eski reset/skor durumu) takılı kalmaz. index.html'in kendi cache'i
-    // (~10 dk) dışında stale HTML servis edilmez.
-    var q = location.search ? location.search + '&' : '?';
-    location.replace('./arcrise.html' + q + 'v=' + Date.now() + location.hash);
-  </script>
+  <meta name="description" content="ArcRise, a mobile arcade game. Coming soon to Google Play.">
+  <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
+  <style>
+    @font-face { font-family: 'Sarpanch'; font-weight: 700; font-display: swap; src: url(FONTS/sarpanch-latin-700-normal.woff2) format('woff2'); }
+    @font-face { font-family: 'Sarpanch'; font-weight: 500; font-display: swap; src: url(FONTS/sarpanch-latin-500-normal.woff2) format('woff2'); }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+      background: #080a0e; color: #e8ecf2; font: 500 17px/1.5 'Sarpanch', system-ui, sans-serif; text-align: center; }
+    main { width: 100%; max-width: 360px; }
+    img { width: 112px; height: 112px; border-radius: 24px; }
+    h1 { margin: 18px 0 4px; font-size: 38px; line-height: 1.1; font-weight: 700; color: #fff; }
+    p { margin: 0 0 24px; }
+    #invite { padding: 16px; border: 1px solid #6fa8ff66; border-radius: 14px; background: #6fa8ff14; }
+    #invite b { display: block; margin: 2px 0 6px; font-size: 24px; color: #6fa8ff; overflow-wrap: anywhere; }
+    #invite p { margin: 0; }
+    [hidden] { display: none !important; }
+    footer { margin-top: 36px; font-size: 14px; }
+    a { color: #7cff7a; }
+    #play { display: block; padding: 14px; border-radius: 14px; background: #7cff7a; color: #080a0e; font-weight: 700; text-decoration: none; }
+  </style>
 </head>
-<body style="margin:0;background:#080a0e;color:#fff;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh">
-  Loading ArcRise… <a href="./arcrise.html" style="color:#7CFF7A;margin-left:6px">tap here</a>
+<body>
+  <main>
+    <img src="PNG/GAME_ICON.png" alt="" width="112" height="112">
+    <h1>ArcRise</h1>
+    <p id="soon">Coming soon to Google Play</p>
+    <p id="live" hidden><a id="play" href="https://play.google.com/store/apps/details?id=com.arcrise.game">Get it on Google Play</a></p>
+    <div id="invite" hidden>You were invited by <b id="who"></b><p>Add this name in the game, under Friends.</p></div>
+    <footer><a href="privacy.html">Privacy Policy</a></footer>
+  </main>
+  <script>
+    // Oyun mağazada herkese açılınca: true yap → "yakında" yerine mağaza düğmesi görünür.
+    var STORE_LIVE = false;
+    if (STORE_LIVE) { document.getElementById('soon').hidden = true; document.getElementById('live').hidden = false; }
+    // Davet linki: ?ref=KOD&from=AD#ETİKET → davet edenin adı (yalnız bu biçim kabul edilir, metin olarak yazılır)
+    var from = (new URLSearchParams(location.search).get('from') || '').toUpperCase();
+    if (/^[A-Z0-9]{1,16}#[0-9]{4}$/.test(from)) {
+      document.getElementById('who').textContent = from; document.getElementById('invite').hidden = false;
+    }
+  </script>
 </body>
 </html>
