@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-J7/vFt8AA2nC//pE62nSXb0h2IXK6d6eTcQ/3kGxl74=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-BH7rKEAPoISRPxL+adtzAKpjFO5tc7W9i8QiRoz94DY=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -9613,6 +9613,7 @@ const ARC_DB = (() => {
     // off: kesirli pozisyon — sub-pixel offset ile çizgi yumuşak kayar
     const off = ((oy % sz) + sz) % sz;
     const yk = y => Math.round((y - oy) / sz) % 2 ? minor : 1, xk = x => Math.round((x - x0) / sz) % 2 ? minor : 1;
+    const xp = x => minor === 1 ? x + half : Math.floor(x) + 0.5;   // oyun: sabit dikey çizgiler piksele oturur (iki piksele dağılıp silikleşmesin)
     // Edge fade: ekran üstünde ve altında 80px'lik bölgede alpha taper
     const fadeBand = 80;
     // Bükülme (şok dalgası / blob / topun çekimi) etkisindeki çizgiler 12 px'lik parçalarla bükülerek çizilir
@@ -9647,7 +9648,7 @@ const ARC_DB = (() => {
       }
       for (const q of kinds) {
         ctx2.globalAlpha = alpha * 0.75 * q; ctx2.beginPath();
-        for (let x = x0; x < W; x += sz) if (xk(x) === q) { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
+        for (let x = x0; x < W; x += sz) if (xk(x) === q) { ctx2.moveTo(xp(x), 0); ctx2.lineTo(xp(x), H); }
         ctx2.stroke();
       }
       ctx2.restore(); return;
@@ -9669,8 +9670,8 @@ const ARC_DB = (() => {
     for (let x = x0; x < W; x += sz) {
       const a = alpha * 0.75 * xk(x);
       ctx2.globalAlpha = a; ctx2.beginPath();
-      if (wl.length && hit(x + half, 1)) bent(x + half, 0, x + half, H, Math.ceil(H / WS), a, xk(x) === 1 ? 0 : 3);
-      else { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
+      if (wl.length && hit(xp(x), 1)) bent(xp(x), 0, xp(x), H, Math.ceil(H / WS), a, xk(x) === 1 ? 0 : 3);
+      else { ctx2.moveTo(xp(x), 0); ctx2.lineTo(xp(x), H); }
       ctx2.stroke();
     }
     if (glowP) for (let b = 0; b < 6; b++) if (glowA[b] > 0) { ctx2.globalAlpha = Math.min(0.6, glowA[b] * (1.2 + (b % 3) * 0.6)); ctx2.stroke(glowP[b]); }
@@ -13160,7 +13161,7 @@ const ARC_DB = (() => {
     // diğer sahnelerde yavaş zaman tabanlı kayma.
     if (lowPlay) { /* ızgara yok; yalnız 10 cm mesafe çizgileri (drawMilestoneLines) */ }
     else if (scene === 'play' || scene === 'over') {
-      drawGrid(bctx, gridScrollY(), 0.24, CM_PX / 2, walls.left, 0.5);
+      drawGrid(bctx, gridScrollY(), 0.24, CM_PX / 2, W / 2 - 9 * CM_PX / 2, 0.5);   // x0: 9 (tek) kare solda başlar → tam ortada bir 5 mm çizgisi, iki yan simetrik
     } else {
       drawGrid(bctx, time * 22, 0.13);
     }
@@ -13309,7 +13310,7 @@ const ARC_DB = (() => {
   //   Zorunlu ekranda mağazaya gidip hâlâ eski sürümle dönene "PLAY ANYWAY" çıkar (Play güncellemeyi henüz
   //   sunmuyorsa kimse kilitlenmesin); strict: true bunu kapatır. Dosya okunamazsa oyun normal açılır.
   // Sayıları ancak yeni sürüm Play'de YAYINDAYKEN yükselt.
-  const ARC_BUILD = 6;
+  const ARC_BUILD = 7;
   const AppUpdate = (() => {
     const URL_ = 'https://bugrasulukcu.github.io/arcrise-version.json', STORE = 'market://details?id=com.arcrise.game';
     let info = null, last = -1e9, tried = false, skipped = 0;
