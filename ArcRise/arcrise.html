@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-L1Tiky5uABXogIgFHNeCnoDCmcdB8ziozFYYyaRvm+0=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-J7/vFt8AA2nC//pE62nSXb0h2IXK6d6eTcQ/3kGxl74=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -9605,27 +9605,28 @@ const ARC_DB = (() => {
   // Grid çizimi — fluid hissi için:
   //   - Yatay çizgiler, kaydırma offset'inin kesirini de kullanır (alt-piksel)
   //   - Üst ve alt kenarlarda alpha'ya gradient maske uygulanır (lines hard pop yapmaz)
-  function drawGrid(ctx2, oy = 0, alpha = 0.13, sz = 40, x0 = 0) {
+  function drawGrid(ctx2, oy = 0, alpha = 0.13, sz = 40, x0 = 0, minor = 1) {   // minor: tek sıradaki (ara) çizgilerin opaklık çarpanı
     ctx2.save();
     ctx2.strokeStyle  = '#fff';
     ctx2.lineWidth    = aaOn ? 1 : 0.5;
     const half = aaOn ? 0.5 : 0;
     // off: kesirli pozisyon — sub-pixel offset ile çizgi yumuşak kayar
     const off = ((oy % sz) + sz) % sz;
+    const yk = y => Math.round((y - oy) / sz) % 2 ? minor : 1, xk = x => Math.round((x - x0) / sz) % 2 ? minor : 1;
     // Edge fade: ekran üstünde ve altında 80px'lik bölgede alpha taper
     const fadeBand = 80;
     // Bükülme (şok dalgası / blob / topun çekimi) etkisindeki çizgiler 12 px'lik parçalarla bükülerek çizilir
     // Bükülen parçalar sapma miktarına göre 3 kademede parlar (bükülme seçilsin): kademe başına tek Path2D
     const wl = ctx2 === bctx ? _wl : [], WS = 12, P = { x: 0, y: 0 };
     const hit = (v, axis) => wl.some(w => Math.abs(v - (axis ? w.x : w.y)) < w.reach);
-    const glowP = wl.length ? [new Path2D(), new Path2D(), new Path2D()] : null, glowA = [0, 0, 0];
-    const bent = (x0, y0, x1, y1, n, a) => {   // (x0,y0)→(x1,y1) n parça; düz kısım ctx2'ye, sapanlar kademe yoluna
+    const glowP = wl.length ? Array.from({ length: 6 }, () => new Path2D()) : null, glowA = [0, 0, 0, 0, 0, 0];   // 0–2 ana, 3–5 ara çizgiler
+    const bent = (x0, y0, x1, y1, n, a, g = 0) => {   // (x0,y0)→(x1,y1) n parça; düz kısım ctx2'ye, sapanlar kademe yoluna
       let px = 0, py = 0;
       for (let i = 0; i <= n; i++) {
         const fx = x0 + (x1 - x0) * i / n, fy = y0 + (y1 - y0) * i / n;
         warpPt(fx, fy, P);
         if (i) {
-          const d = Math.hypot(P.x - fx, P.y - fy), b = d < 2 ? -1 : d < 7 ? 0 : d < 15 ? 1 : 2;
+          const d = Math.hypot(P.x - fx, P.y - fy), b = d < 2 ? -1 : g + (d < 7 ? 0 : d < 15 ? 1 : 2);
           if (b < 0) ctx2.lineTo(P.x, P.y);
           else { ctx2.moveTo(P.x, P.y); glowP[b].moveTo(px, py); glowP[b].lineTo(P.x, P.y); glowA[b] = Math.max(glowA[b], a); }
         } else ctx2.moveTo(P.x, P.y);
@@ -9633,40 +9634,46 @@ const ARC_DB = (() => {
       }
     };
     if (!wl.length) {                                   // bükülme yok: ~47 çizim yerine birkaç tane
-      ctx2.globalAlpha = alpha; ctx2.beginPath();
-      for (let y = -sz + off; y < H + sz; y += sz) { const yy = y + half; if (yy >= fadeBand && yy <= H - fadeBand) { ctx2.moveTo(0, yy); ctx2.lineTo(W, yy); } }
-      ctx2.stroke();
+      const kinds = minor === 1 ? [1] : [1, minor];
+      for (const q of kinds) {
+        ctx2.globalAlpha = alpha * q; ctx2.beginPath();
+        for (let y = -sz + off; y < H + sz; y += sz) { const yy = y + half; if (yk(y) === q && yy >= fadeBand && yy <= H - fadeBand) { ctx2.moveTo(0, yy); ctx2.lineTo(W, yy); } }
+        ctx2.stroke();
+      }
       for (let y = -sz + off; y < H + sz; y += sz) {
         const yy = y + half; if (yy >= fadeBand && yy <= H - fadeBand) continue;
-        const a = alpha * Math.max(0, (yy < fadeBand ? yy : H - yy) / fadeBand); if (a <= 0.001) continue;
+        const a = alpha * yk(y) * Math.max(0, (yy < fadeBand ? yy : H - yy) / fadeBand); if (a <= 0.001) continue;
         ctx2.globalAlpha = a; ctx2.beginPath(); ctx2.moveTo(0, yy); ctx2.lineTo(W, yy); ctx2.stroke();
       }
-      ctx2.globalAlpha = alpha * 0.75; ctx2.beginPath();
-      for (let x = x0; x < W; x += sz) { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
-      ctx2.stroke(); ctx2.restore(); return;
+      for (const q of kinds) {
+        ctx2.globalAlpha = alpha * 0.75 * q; ctx2.beginPath();
+        for (let x = x0; x < W; x += sz) if (xk(x) === q) { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
+        ctx2.stroke();
+      }
+      ctx2.restore(); return;
     }
     for (let y = -sz + off; y < H + sz; y += sz) {
       const yy = y + half;
       // Vertical alpha taper
-      let a = alpha;
+      let a = alpha * yk(y);
       if (yy < fadeBand)        a *= Math.max(0, yy / fadeBand);
       else if (yy > H - fadeBand) a *= Math.max(0, (H - yy) / fadeBand);
       if (a <= 0.001) continue;
       ctx2.globalAlpha = a;
       ctx2.beginPath();
-      if (wl.length && hit(yy, 0)) bent(0, yy, W, yy, Math.ceil(W / WS), a);
+      if (wl.length && hit(yy, 0)) bent(0, yy, W, yy, Math.ceil(W / WS), a, yk(y) === 1 ? 0 : 3);
       else { ctx2.moveTo(0, yy); ctx2.lineTo(W, yy); }
       ctx2.stroke();
     }
     // Dikey çizgiler — sabit, alpha sabit (yatay edge'lere değer)
-    ctx2.globalAlpha = alpha * 0.75;
     for (let x = x0; x < W; x += sz) {
-      ctx2.beginPath();
-      if (wl.length && hit(x + half, 1)) bent(x + half, 0, x + half, H, Math.ceil(H / WS), alpha * 0.75);
+      const a = alpha * 0.75 * xk(x);
+      ctx2.globalAlpha = a; ctx2.beginPath();
+      if (wl.length && hit(x + half, 1)) bent(x + half, 0, x + half, H, Math.ceil(H / WS), a, xk(x) === 1 ? 0 : 3);
       else { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
       ctx2.stroke();
     }
-    if (glowP) for (let b = 0; b < 3; b++) if (glowA[b] > 0) { ctx2.globalAlpha = Math.min(0.6, glowA[b] * (1.9 + b * 1.1)); ctx2.stroke(glowP[b]); }
+    if (glowP) for (let b = 0; b < 6; b++) if (glowA[b] > 0) { ctx2.globalAlpha = Math.min(0.6, glowA[b] * (1.2 + (b % 3) * 0.6)); ctx2.stroke(glowP[b]); }
     ctx2.restore();
   }
 
@@ -11287,8 +11294,8 @@ const ARC_DB = (() => {
   const W2S = y => y - camY;
   // Arka plan ızgarası: dünya ile AYNI yönde, %45 hızla kayar. Top yükseldikçe camY azalır → nesneler
   // ekranda aşağı iner; ızgara da aşağı inmeli (eskiden camY'nin kendisi verildiği için ters, yukarı kayıyordu).
-  // Oyun ızgarası = cetvel: 1 kare = 1 oyun cm'si, sıfırı başlangıç çizgisi ve dünyayla birebir kayar → geçilen her
-  // çizgi mesafe sayacındaki 0.01m'dir. (Eskiden 40 px'lik, %45 hızla kayan süs desendi.) Dünya genişliği sabit olduğundan
+  // Oyun ızgarası = kareli defter: 1 kare = 5 mm (oyun cm'siyle; 1 cm çizgileri tam, ara 5 mm çizgileri yarı opaklıkta), sıfırı başlangıç çizgisi ve dünyayla birebir kayar → geçilen her
+  // iki çizgi mesafe sayacındaki 0.01m'dir. (Eskiden 40 px'lik, %45 hızla kayan süs desendi.) Dünya genişliği sabit olduğundan
   // her ekranda orantılı ölçeklenir. 10 cm çizgileri + etiketleri: drawMilestoneLines.
   const CM_PX = H_REF / CM_PER_SCREEN;
   const gridScrollY = () => W2S(distOriginY());
@@ -13153,7 +13160,7 @@ const ARC_DB = (() => {
     // diğer sahnelerde yavaş zaman tabanlı kayma.
     if (lowPlay) { /* ızgara yok; yalnız 10 cm mesafe çizgileri (drawMilestoneLines) */ }
     else if (scene === 'play' || scene === 'over') {
-      drawGrid(bctx, gridScrollY(), 0.10, CM_PX, walls.left);
+      drawGrid(bctx, gridScrollY(), 0.24, CM_PX / 2, walls.left, 0.5);
     } else {
       drawGrid(bctx, time * 22, 0.13);
     }
