@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-1H6NFpE5RDtsBBtA2Z8lwvJJmBx2vBDLxLb1Gwkjppo=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-I2a2S9ZeiSf17oAleh5RfLXvWVleLAPHzeMBazA8ulM=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -136,7 +136,7 @@
       --red:   #ff3355;
       --bg:    #080a0e;
       --panel: rgba(10,13,22,0.92);
-      --font:  'Sarpanch', 'Press Start 2P', monospace;
+      --font:  'Sarpanch', Sarpanch, monospace;
     }
     html, body { height: 100%; overflow: hidden; background: var(--bg); }
     /* Game-over popup arkasındaki oyun alanı blur'lanır */
@@ -3802,6 +3802,7 @@
       position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
       background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tc, #7CFF7A) 30%, rgba(10,24,10,.92)), rgba(8,14,10,.92) 70%);
       border: 1.5px solid rgba(124,255,122,.5);
+      box-sizing: border-box; padding-bottom: .13em;   /* Sarpanch rakamı satır kutusunda ~1 px aşağıda durur → görünen rakam ortalansın */
       font-size: 17px; letter-spacing: .5px; color: var(--green);
       box-shadow: 0 0 12px rgba(124,255,122,.18);
       display: flex; align-items: center; justify-content: center; white-space: nowrap;
@@ -8504,9 +8505,10 @@ const ARC_DB = (() => {
         if (w) { x.strokeStyle = col; x.lineWidth = w; x.stroke(P); } else { x.fillStyle = col; x.fill(P); } }
     } else {
       x.fillStyle = info.color; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = `800 ${Math.round((info.mark.length > 1 ? 60 : 84) * z)}px Sarpanch, Arial, sans-serif`; x.fillText(info.mark, S / 2, S / 2 + 4);
+      x.font = `800 ${Math.round((info.mark.length > 1 ? 60 : 84) * z)}px Sarpanch, Arial, sans-serif`; inkText(x, info.mark, S / 2, S / 2);
     }
-    return _boostSpr[type] = c;
+    if (g || !document.fonts || document.fonts.check('800 20px Sarpanch')) _boostSpr[type] = c;   // font henüz yüklenmediyse yedek fontlu hâli saklama
+    return c;
   }
   const BOOSTER_INFO = {
     wide:    { icon: 'arrowLR', name: 'WIDE ARC',    dur: 8,  color: '#88ccff', mark: '↔'  },
@@ -9197,7 +9199,7 @@ const ARC_DB = (() => {
       ctx.save();
       ctx.translate(f.x, f.y); ctx.scale(s, s);
       const txt = '+' + f.shownPts;
-      ctx.font = `bold ${baseSize}px 'Press Start 2P', monospace`;
+      ctx.font = `bold ${baseSize}px Sarpanch, monospace`;
       if (!LOWFX) {
         const tw = (f._tw && f._twTxt === txt && f._twSz === baseSize) ? f._tw : (f._twTxt = txt, f._twSz = baseSize, f._tw = ctx.measureText(txt).width);
         const hw = tw * 0.5 + baseSize * 0.55, hh = baseSize * 1.05;
@@ -9209,7 +9211,7 @@ const ARC_DB = (() => {
 
       // Multiplier badge during the multiply stage
       if (f.stage === 'multiply' && Math.abs(f.mul - 1) > 0.05 && f.pulse > 0.02) {
-        ctx.font = `bold 14px 'Press Start 2P', monospace`;
+        ctx.font = `bold 14px Sarpanch, monospace`;
         if (!LOWFX) { ctx.globalAlpha = a * f.pulse * 0.6; ctx.drawImage(_haloGold, -48, baseSize * 0.95 - 22, 96, 44); ctx.globalAlpha = a; }
         ctx.fillStyle = `rgba(255,210,80,${f.pulse})`;
         ctx.fillText('× ' + f.mul.toFixed(1), 0, baseSize * 0.95);
@@ -9549,17 +9551,19 @@ const ARC_DB = (() => {
   // Kara delik booster'ı: 0→1 açılış / kapanış
   const holeEnv = () => (boosterType === 'hole' && scene === 'play' && dyingT < 0)
     ? Math.max(0, Math.min(1, (boosterDur - boosterTime) / 0.5, boosterTime / 0.6)) : 0;
-  // Duvarın topa doğru bükülmesi (px). Pay, topun duvara kalan boşluğunun %45'ini geçmez → bükülen duvar topa düz duvardan
+  // Duvarın topa doğru bükülmesi (px). Pay, topun duvara kalan boşluğunun %78'ini geçmez → bükülen duvar topa düz duvardan
   // ÖNCE asla değmez; çarpışma düz duvardan hesaplanmaya devam eder ve görüntüyle hep tutarlıdır.
   let _he = 0;   // bu karedeki şiddet (prepWarps yazar)
   function wallBend(left, sy, env) {
     const gap = left ? player.x - player.r - walls.left : walls.right - player.x - player.r;
-    const q = (sy - W2S(player.y)) / 185;   // tepe tam topun hizasında
-    return Math.min(70, Math.max(0, gap) * 0.45) * env * Math.exp(-q * q);
+    // Yakın duvar güçlü ve dar, uzak duvar zayıf ve geniş bükülür; tepe hep topun hizasında → top gezdikçe duvarlar onu izler
+    const q = (sy - W2S(player.y)) / (64 + Math.max(0, gap) * 0.5);
+    return 0.78 * Math.max(0, gap) * Math.exp(-Math.max(0, gap) / 150) * env * Math.exp(-q * q);
   }
   // Bu karenin kaynakları ekran koordinatında (grid de ekran koordinatında çizilir)
   function prepWarps(dt) {
-    _wl.length = 0; _hole = null; _he = holeEnv();
+    _wl.length = 0; _hole = null;
+    { const tg = holeEnv(); _he = scene !== 'play' ? 0 : tg >= _he ? tg : Math.max(tg, _he - dt / 0.35); }   // başka booster alınınca birden kesilmez, 0.35 sn'de çöker
     for (let i = warps.length - 1; i >= 0; i--) if ((warps[i].t += dt) >= warps[i].P.T) warps.splice(i, 1);
     if (_pullFx && (_pullFx.t += dt) >= _pullFx.dur) _pullFx = null;
     if (LOWFX || (scene !== 'play' && scene !== 'over')) { warps.length = 0; _pullFx = null;
@@ -9728,7 +9732,40 @@ const ARC_DB = (() => {
   // Grid çizimi — fluid hissi için:
   //   - Yatay çizgiler, kaydırma offset'inin kesirini de kullanır (alt-piksel)
   //   - Üst ve alt kenarlarda alpha'ya gradient maske uygulanır (lines hard pop yapmaz)
+  // Kara delikte ızgara: çizgiler sahnenin dışından başlar (içe çekilince kenarda boşluk kalmasın) ve her çizgi baştan sona
+  // tek parlaklıkta, kesintisiz bükülür. (Genel bükülme çizimi parçaları sapmaya göre ayrı parlatıyordu → kopuk görünüyordu.)
+  function drawGridHole(c, oy, alpha, sz, x0, minor) {
+    const M = 8, ST = 16, P = { x: 0, y: 0 }, px = player.x, py = W2S(player.y), RC = 480;
+    const X0 = x0 - M * sz, X1 = W + M * sz, Y0 = -M * sz, Y1 = H + M * sz, fade = 80, up = 1 + 1.5 * _he;
+    const line = (ax, ay, bx, by, vert) => {
+      const off = vert ? Math.abs(ax - px) : Math.abs(ay - py);
+      c.moveTo(ax, ay);
+      if (off < RC) {
+        const mid = vert ? py : px, a = Math.max(vert ? ay : ax, mid - RC), b = Math.min(vert ? by : bx, mid + RC);
+        for (let u = a; u <= b; u += ST) { vert ? warpPt(ax, u, P) : warpPt(u, ay, P); c.lineTo(P.x, P.y); }
+      }
+      c.lineTo(bx, by);
+    };
+    c.save(); c.strokeStyle = '#fff'; c.lineWidth = 0.6; c.lineJoin = 'round';
+    const n0 = Math.ceil((Y0 - oy) / sz), n1 = Math.floor((Y1 - oy) / sz);
+    for (const q of [1, minor]) {
+      const odd = q === 1 ? 0 : 1;
+      c.globalAlpha = Math.min(1, alpha * 0.75 * q * up); c.beginPath();
+      for (let k = -M; x0 + k * sz <= X1; k++) if (Math.abs(k) % 2 === odd) { const x = Math.floor(x0 + k * sz) + 0.5; line(x, Y0, x, Y1, true); }
+      c.stroke();
+      c.globalAlpha = Math.min(1, alpha * q * up); c.beginPath();
+      const rest = [];
+      for (let n = n0; n <= n1; n++) if (Math.abs(n) % 2 === odd) { const y = oy + n * sz; if (y < fade || y > H - fade) rest.push(y); else line(X0, y, X1, y, false); }
+      c.stroke();
+      for (const y of rest) {   // üst / alt kenar solması (normal ızgarayla aynı; kara delik güçlendikçe açılır)
+        const f = Math.max(_he * 0.8, Math.min(1, Math.max(0, (y < fade ? y : H - y) / fade)));
+        c.globalAlpha = Math.min(1, alpha * q * up * f); c.beginPath(); line(X0, y, X1, y, false); c.stroke();
+      }
+    }
+    c.restore();
+  }
   function drawGrid(ctx2, oy = 0, alpha = 0.13, sz = 40, x0 = 0, minor = 1) {   // minor: tek sıradaki (ara) çizgilerin opaklık çarpanı
+    if (_he > 0 && minor !== 1) { drawGridHole(ctx2, oy, alpha, sz, x0, minor); return; }
     ctx2.save();
     ctx2.strokeStyle  = '#fff';
     ctx2.lineWidth    = aaOn ? 1 : 0.5;
@@ -9797,7 +9834,7 @@ const ARC_DB = (() => {
       else { ctx2.moveTo(xp(x), 0); ctx2.lineTo(xp(x), H); }
       ctx2.stroke();
     }
-    if (glowP) for (let b = 0; b < 6; b++) if (glowA[b] > 0) { ctx2.globalAlpha = Math.min(0.6, glowA[b] * (1.2 + (b % 3) * 0.6) * (1 + 1.2 * _he)); ctx2.stroke(glowP[b]); }
+    if (glowP) for (let b = 0; b < 6; b++) if (glowA[b] > 0) { ctx2.globalAlpha = Math.min(0.6, glowA[b] * (1.2 + (b % 3) * 0.6)); ctx2.stroke(glowP[b]); }
     ctx2.restore();
   }
 
@@ -9811,7 +9848,7 @@ const ARC_DB = (() => {
     const kMax = Math.floor((distOriginY() - topW) / pxPer10);
     if (kMax < kMin) return;
     ctx.save();
-    ctx.font = `15px 'Press Start 2P', monospace`;
+    ctx.font = `15px Sarpanch, monospace`;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let k = kMin; k <= kMax; k++) {
       const sy = W2S(distOriginY() - k * pxPer10), full = k % 10 === 0;
@@ -9821,7 +9858,7 @@ const ARC_DB = (() => {
       ctx.beginPath(); holeHLine(walls.left + 4, walls.right - 4, sy); ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = (full ? 0.95 : 0.26) * Math.max(0, Math.min(1, (sy - 200) / 60));   // üst panelin altında yazı görünmesin
-      ctx.fillStyle = '#9fd8ff'; ctx.font = `${full ? 'bold 24' : 15}px 'Press Start 2P', monospace`;
+      ctx.fillStyle = '#9fd8ff'; ctx.font = `${full ? 'bold 24' : 15}px Sarpanch, monospace`;
       { const o = holeOff(walls.right - 10, sy - 14); ctx.fillText(full ? k / 10 + 'M' : (k / 10).toFixed(1) + 'M', walls.right - 10 + o.x, sy - 14 + o.y); }
     }
     ctx.restore();
@@ -9831,11 +9868,11 @@ const ARC_DB = (() => {
   const walls = { left: 20, right: W - 20 };
   // Kara delikte bükülmüş duvarlar; değilse false → normal çizim
   function drawSpecialWalls() {
-    const env = holeEnv(), ex = gameMode === 'extreme';
+    const env = _he, ex = gameMode === 'extreme';
     if (env <= 0) return false;
     ctx.save();
     {
-      const N = LOWFX ? 26 : 40, xl = [], xr = [];
+      const N = LOWFX ? 32 : 52, xl = [], xr = [];
       for (let i = 0; i <= N; i++) { const y = i / N * H; xl.push(walls.left + wallBend(true, y, env)); xr.push(walls.right - wallBend(false, y, env)); }
       const band = (xs, d) => { ctx.beginPath(); for (let i = 0; i <= N; i++) ctx.lineTo(xs[i], i / N * H); for (let i = N; i >= 0; i--) ctx.lineTo(d == null ? (xs === xl ? 0 : W) : xs[i] + d, i / N * H); ctx.fill(); };
       ctx.fillStyle = ex ? 'rgba(255,80,30,.10)' : 'rgba(255,51,85,.09)';
@@ -10029,7 +10066,7 @@ const ARC_DB = (() => {
     if (!_startCrossed && sy < 0 && scene === 'play') {   // çizgi henüz ekranın üstünde → yön işareti
       const a = 0.55 + 0.35 * Math.sin(performance.now() / 260);
       ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff';
-      ctx.font = "bold 12px 'Press Start 2P', monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = "bold 12px Sarpanch, monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('▲ START ' + START_CM + 'CM', (walls.left + walls.right) / 2, H * 0.42);
       ctx.restore();
     }
@@ -10060,7 +10097,7 @@ const ARC_DB = (() => {
       ctx.fillStyle = i % 2 ? 'rgba(20,24,34,0.9)' : 'rgba(255,255,255,0.9)';
       ctx.fillRect(x + ox, sy + oy, Math.min(sq, R - x), sq);
     }
-    ctx.fillStyle = '#fff'; ctx.font = "bold 12px 'Press Start 2P', monospace";
+    ctx.fillStyle = '#fff'; ctx.font = "bold 12px Sarpanch, monospace";
     ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
     { const o = holeOff(L + 30, sy - sq - 12); ctx.fillText(_startCrossed ? 'START' : 'START ▲', L + 8 + o.x, sy - sq - 6 + o.y); }
     ctx.restore();
@@ -10094,7 +10131,7 @@ const ARC_DB = (() => {
         ctx.shadowBlur = 0;
         ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(f.x, sy, rr, now * 3, now * 3 + 1.2); ctx.stroke();
-        ctx.fillStyle = '#ffe89a'; ctx.font = "bold 13px 'Press Start 2P', monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffe89a'; ctx.font = "bold 13px Sarpanch, monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('×2', f.x, sy + 1);
         ctx.globalAlpha = 1;
       } else if (f.kind === 'chest') {
@@ -10112,7 +10149,7 @@ const ARC_DB = (() => {
         ctx.fillStyle = '#ffd24a'; ctx.fillRect(14, 16, 4, 5);
         ctx.restore();
         if (!f.done) {
-          ctx.fillStyle = '#ffe089'; ctx.font = "bold 11px 'Press Start 2P', monospace"; ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffe089'; ctx.font = "bold 11px Sarpanch, monospace"; ctx.textAlign = 'center';
           ctx.fillText('+' + f.val, cx, cy - 24 * S + 6);
         }
         ctx.globalAlpha = 1;
@@ -10130,7 +10167,7 @@ const ARC_DB = (() => {
         ctx.fillText('C', 0, 1);
         ctx.restore();
         if (!f.done) {   // "×2" etiketi
-          ctx.fillStyle = 'rgba(255,224,102,.9)'; ctx.font = "bold 10px 'Press Start 2P', monospace"; ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(255,224,102,.9)'; ctx.font = "bold 10px Sarpanch, monospace"; ctx.textAlign = 'center';
           ctx.fillText('×' + BIG_COIN_VALUE, f.x, sy - f.r - 12);
         }
         ctx.globalAlpha = 1;
@@ -10319,7 +10356,7 @@ const ARC_DB = (() => {
       ctx.beginPath(); ctx.arc(b.x, sy, b.r, 0, Math.PI*2); ctx.fill();
       // Puan (+100 / +50) — glowun üzerinde küçük yazı
       ctx.fillStyle = 'rgba(255,240,120,0.9)';
-      ctx.font = `6px 'Press Start 2P', monospace`;
+      ctx.font = `6px Sarpanch, monospace`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.fillText('+' + b.pts, b.x, sy - glowR * 0.55);
       if (hs) ctx.restore();
@@ -10402,7 +10439,7 @@ const ARC_DB = (() => {
       const sc = t.pop ? (age < 0.08 ? 0.5 + 0.8 * (age / 0.08) : age < 0.16 ? 1.3 - 0.3 * ((age - 0.08) / 0.08) : 1) : 0.6 + 0.4 * age;
       ctx.globalAlpha = a;
       const mulSc = Math.min(4, t.scale || 1);
-      ctx.font = `bold ${Math.round(14 * sc * mulSc)}px 'Press Start 2P', monospace`;
+      ctx.font = `bold ${Math.round(14 * sc * mulSc)}px Sarpanch, monospace`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       // glow
       ctx.shadowColor = `hsl(${t.hue},100%,60%)`;
@@ -11018,6 +11055,14 @@ const ARC_DB = (() => {
   // ── Player ───────────────────────────────────────────────
   // Topun parıltısı: enerji rengi 4 sabit renkten biri → her renk için bir kez offscreen'e çizilir
   const _plGlow = {};
+  // Yazıyı GÖRÜNEN mürekkebine göre tam ortalar. textBaseline 'middle' font kutusunu ortalıyor; Sarpanch rakamları o kutunun
+  // içinde yukarıda durduğu için sayaç 1–2 px yukarıda görünüyordu.
+  function inkText(c, txt, x, y, stroke) {
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    const m = c.measureText(txt), v = c.measureText('0');   // dikey: hep aynı rakamdan (sayı değişince zıplamasın)
+    if (m.actualBoundingBoxAscent === undefined) { c.textAlign = 'center'; c.textBaseline = 'middle'; c[stroke ? 'strokeText' : 'fillText'](txt, x, y); return; }
+    c[stroke ? 'strokeText' : 'fillText'](txt, x - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, y + (v.actualBoundingBoxAscent - v.actualBoundingBoxDescent) / 2);
+  }
   function plGlowSprite(R, G, B) {
     const key = R + ',' + G + ',' + B;
     if (_plGlow[key]) return _plGlow[key];
@@ -11086,9 +11131,8 @@ const ARC_DB = (() => {
     const cdText = (gameMode === 'wife') ? '' : String(countdown);   // Vanilla: süre yok → rakam da yok
     const fontPx = (r < 20 ? 18 : 22) * (cdText.length > 1 ? 0.74 : 1);
     // Canvas ctx.font doesn't resolve CSS vars — use the literal family name.
-    ctx.font = `700 ${fontPx}px Sarpanch, 'Press Start 2P', monospace`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(cdText, px, py);
+    ctx.font = `700 ${fontPx}px Sarpanch, monospace`;
+    if (cdText) inkText(ctx, cdText, px, py);
     const nowMs = performance.now();
     if (_tapFxAt >= 0 && nowMs - _tapFxAt < TAP_FX_MS && scene === 'play') {   // dokunuş: dönüş yönünde kısa, ışık saçan yay
       const t = (nowMs - _tapFxAt) / TAP_FX_MS, k = 1 - t, e = 1 - k * k;
@@ -11128,7 +11172,7 @@ const ARC_DB = (() => {
       ctx.strokeStyle = boosterTime < 1 && Math.sin(nowMs / 45) > 0 ? 'rgba(182,255,60,.25)' : 'rgba(182,255,60,.95)'; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(px, py, r + 8 + wob, 0, Math.PI * 2); ctx.stroke();
     }
-    { const he = holeEnv();                                  // Kara delik: topun çevresinde dönen madde diski
+    { const he = _he;                                  // Kara delik: topun çevresinde dönen madde diski
       if (he > 0) { ctx.save(); ctx.lineCap = 'round';
         for (let k = 0; k < 4; k++) {
           const a = nowMs / 1000 * (5.2 - k * 0.9) + k * 1.9, rr = (r + 9 + k * 8) * (0.6 + 0.4 * he);
@@ -13264,8 +13308,8 @@ const ARC_DB = (() => {
       ctx.save(); ctx.translate(cx, cy); ctx.scale(1.8 - 0.8 * pop, 1.8 - 0.8 * pop);
       ctx.font = '700 58px Sarpanch, system-ui, sans-serif';
       ctx.shadowColor = 'rgba(125,255,160,.9)'; ctx.shadowBlur = LOWFX ? 0 : 18;
-      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText(n, 0, 2);
-      ctx.fillStyle = '#ffffff'; ctx.fillText(n, 0, 2);
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.55)'; inkText(ctx, String(n), 0, 0, true);
+      ctx.fillStyle = '#ffffff'; inkText(ctx, String(n), 0, 0);
       ctx.restore();
       ctx.globalAlpha = 0.6 * Math.min(1, (RESUME_SEC - resumeCountdown) / 0.3);
       ctx.font = '600 11px Sarpanch, system-ui, sans-serif'; ctx.fillStyle = '#cfe9ff';
@@ -13277,7 +13321,7 @@ const ARC_DB = (() => {
       ctx.translate(cx, cy); ctx.scale(1 + 0.5 * t, 1 + 0.5 * t);
       ctx.font = '700 46px Sarpanch, system-ui, sans-serif';
       ctx.shadowColor = 'rgba(125,255,160,.9)'; ctx.shadowBlur = LOWFX ? 0 : 18;
-      ctx.fillStyle = '#7dffa0'; ctx.fillText('GO', 0, 2);
+      ctx.fillStyle = '#7dffa0'; inkText(ctx, 'GO', 0, 0);
     }
     ctx.restore();
   }
