@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-N42R/eku09lkQFQcA25G3B1sX2TlDqhDr9jERc10V8c=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-ECD3SbMBqoJS+hHcIehHaMBXQWzhoAKC95SDvgsGM48=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -423,6 +423,11 @@
        cam efekti orada kalır — eskiden bir kez düşük moda düşünce tüm menüler oturum boyu camsız kalıyordu. */
     html.lowfx.in-play * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     html.lowfx.in-play .gl-glass { background-color: rgba(9,10,16,.9) !important; }
+    /* Yükün çoğu ekran boyama: arka plan katmanı kapalı (ızgara oyun canvas'ında), HUD'da geçiş/dalga yok, oyun sonu bulanıklığı yerine soluklaştırma */
+    html.lowfx.in-play #bg, html.lowfx #combo-wave, html.lowfx #combo-fx { display: none !important; }
+    html.lowfx #combo-ring * { transition: none !important; }
+    html.lowfx .stack { transition: none; }
+    html.lowfx body.over-blur .stack { filter: none; opacity: .3; }
     /* Start + Again — bold, +50% over original, uppercase */
     #btn-start, #btn-again {
       font-size: 30px; font-weight: 700; letter-spacing: 4px;
@@ -678,7 +683,9 @@
     /* Güncelleme ekranı (yalnız mağaza uygulaması) */
     #upd-gate { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center;
       background: rgba(4,6,10,.72); padding: 24px; }
-    #upd-gate[hidden] { display: none; }
+    #upd-gate[hidden], #ad-wait[hidden] { display: none; }
+    #ad-wait { position: fixed; inset: 0; z-index: 9400; display: flex; align-items: center; justify-content: center; background: rgba(4,6,10,.72); padding: 24px; }
+    #ad-wait .rp-box { max-width: 260px; margin: 0; }
     #upd-gate.force { background: #080a0e; }
     #upd-gate .rp-box { margin: 0; padding: 22px 18px 14px; }
     #upd-gate .rp-title { font-size: 17px; color: #fff; }
@@ -4747,6 +4754,11 @@
   <div id="ads-diag" hidden style="margin-top:12px;max-width:320px;font-size:8px;line-height:1.5;letter-spacing:.6px;color:rgba(255,255,255,.4);text-align:center;text-transform:none;word-break:break-word"></div>
 </div>
 
+<!-- ══ REKLAM BEKLEME ══ -->
+<div id="ad-wait" role="alertdialog" aria-modal="true" aria-label="Loading ad" hidden>
+  <div class="rp-box"><div class="rp-title">LOADING AD…</div><button type="button" id="ad-wait-cancel" class="rp-cancel">CANCEL</button></div>
+</div>
+
 <!-- ══ GÜNCELLEME ══ -->
 <div id="upd-gate" role="dialog" aria-modal="true" aria-labelledby="upd-title" hidden>
   <div class="rp-box">
@@ -7386,10 +7398,20 @@ const ARC_DB = (() => {
       requestAnimationFrame(tick);
     }
     const opts = k => ({ adId: ((AD_UNITS[plat] || {})[k]) || '', isTesting: AD_TESTING, npa: isKidMode() || forceNpa });
-    const load = {
-      rewarded: () => { if (!ready || rwLoaded) return; P().prepareRewardVideoAd(opts('rewarded')).then(() => { rwLoaded = true; loadErr.rewarded = ''; }, e => { rwLoaded = false; again('rewarded', e); }); },
-      interstitial: () => { if (!ready || inLoaded) return; P().prepareInterstitial(opts('interstitial')).then(() => { inLoaded = true; loadErr.interstitial = ''; }, e => { inLoaded = false; again('interstitial', e); }); },
-    };
+    // Yükleme: tür başına TEK istek uçuşta; ekrandaki istek de arka plandaki yüklemeyi bekler. AdMob reklamı ~1 saatte
+    // bayatlar → 50 dk'dan eskisi yeniden yüklenir.
+    const flight = {}, at = { rewarded: 0, interstitial: 0 };
+    const isLoaded = k => (k === 'rewarded' ? rwLoaded : inLoaded) && Date.now() - at[k] < 50 * 60e3;
+    const setLoaded = (k, v) => { if (k === 'rewarded') rwLoaded = v; else inLoaded = v; if (v) at[k] = Date.now(); };
+    function fetchAd(k) {
+      if (isLoaded(k)) return Promise.resolve();
+      if (flight[k]) return flight[k];
+      setLoaded(k, false);
+      return flight[k] = (k === 'rewarded' ? P().prepareRewardVideoAd(opts(k)) : P().prepareInterstitial(opts(k)))
+        .then(() => { flight[k] = null; setLoaded(k, true); loadErr[k] = ''; loadN[k] = 0; }, e => { flight[k] = null; again(k, e); throw e; });
+    }
+    const bg = k => { if (ready) fetchAd(k).catch(() => {}); };
+    const load = { rewarded: () => bg('rewarded'), interstitial: () => bg('interstitial') };
     // Reklam yüklenemezse (doldurulamadı / ağ) 30 sn'den başlayıp artan aralıkla yeniden dene
     const loadErr = { rewarded: '', interstitial: '' }, loadN = { rewarded: 0, interstitial: 0 };
     function again(k, e) { loadErr[k] = String((e && e.message) || e || 'error').slice(0, 60); if (loadN[k]++ < 8) setTimeout(() => load[k](), 30000 * loadN[k]); }
@@ -7431,9 +7453,37 @@ const ARC_DB = (() => {
       try { document.getElementById('privacy-ads-btn').hidden = !privacyRequired; } catch (_) {}
     }
     function retry() { if (tries < 6) setTimeout(init, 15000 * tries); }   // ağ sonradan gelirse
+    // Hazır olmayan ödüllü reklam: "LOADING AD…" ekranı (altındaki düğmelere basılamaz) en çok 8 sn bekler. Süre dolar,
+    // CANCEL'a basılır ya da uygulama arka plana giderse istek DÜŞER — geç yüklenen reklam kendiliğinden açılmaz,
+    // bir sonraki basış için hazır bekler. (Eskiden yükleme bitince nerede olunursa olsun, run ortasında bile açılıyordu.)
+    let cancelWait = null;
+    function waitAd() {
+      return new Promise(res => {
+        const ov = document.getElementById('ad-wait');
+        const end = r => { if (!cancelWait) return; cancelWait = null; clearTimeout(t); document.removeEventListener('visibilitychange', onHide); ov.hidden = true; res(r); };
+        const onHide = () => { if (document.hidden) end('cancel'); };
+        const t = setTimeout(() => end('none'), 8000);
+        cancelWait = () => end('cancel');
+        document.addEventListener('visibilitychange', onHide);
+        ov.hidden = false;
+        fetchAd('rewarded').then(() => end('ok'), () => end('none'));
+      });
+    }
     // Tam ekran reklamı göster; kapanınca/başarısız olunca finish(ödül) bir kez çağrılır.
     function show(kind, finish) {
       if (!ready || busy) { finish(false); return; }
+      if (!FAKE && !isLoaded(kind)) {
+        if (kind !== 'rewarded') { load[kind](); finish(false); return; }   // geçiş reklamı asla bekletmez
+        busy = true;
+        waitAd().then(r => {
+          busy = false;
+          if (r === 'ok') { show(kind, finish); return; }
+          if (r === 'none') showToast('No ad available right now', 'Please try again in a moment');
+          finish(false);
+        });
+        return;
+      }
+      if (scene === 'play' && running) { finish(false); return; }           // son güvence: oyun akarken reklam açılmaz
       busy = true;
       if (FAKE) { fakeShow(kind, ok => { busy = false; lastAdTs = Date.now(); finish(ok); }); return; }
       let got = false; const hs = [];
@@ -7444,16 +7494,14 @@ const ARC_DB = (() => {
         if (!busy) return; busy = false;
         hs.forEach(h => Promise.resolve(h).then(x => x && x.remove && x.remove()).catch(() => {}));
         lastAdTs = Date.now();
-        if (kind === 'rewarded') rwLoaded = false; else inLoaded = false;
+        setLoaded(kind, false);
         load[kind]();   // bir sonrakini önceden yükle
         finish(ok);
       };
       if (ev.rew) hs.push(P().addListener(ev.rew, () => { got = true; }));
       hs.push(P().addListener(ev.dis, () => done(got)));
       hs.push(P().addListener(ev.fail, () => done(false)));
-      const loaded = kind === 'rewarded' ? rwLoaded : inLoaded;
-      const prep = loaded ? Promise.resolve() : (kind === 'rewarded' ? P().prepareRewardVideoAd(opts(kind)) : P().prepareInterstitial(opts(kind)));
-      prep.then(() => kind === 'rewarded' ? P().showRewardVideoAd() : P().showInterstitial())
+      Promise.resolve().then(() => kind === 'rewarded' ? P().showRewardVideoAd() : P().showInterstitial())
           .then(r => { if (kind === 'rewarded' && r) got = true; }, () => done(false));
     }
     return {
@@ -7464,6 +7512,8 @@ const ARC_DB = (() => {
       // Geçiş reklamı eşikleri (web hızlı test modunda gevşek)
       rules: () => FAKE === 'fast' ? { minGames: 0, runs: 1, gapMs: 10000 } : { minGames: 5, runs: 3, gapMs: 90000 },
       busy: () => busy,
+      interReady: () => { if (FAKE || isLoaded('interstitial')) return true; load.interstitial(); return false; },   // hazır değilse hak yanmaz, sonraki ölümde
+      cancelWait: () => { if (!cancelWait) return false; cancelWait(); return true; },
       sinceLastMs: () => Date.now() - lastAdTs,
       showRewarded: onDone => show('rewarded', ok => onDone(!!ok)),
       showInterstitial: onDone => show('interstitial', () => onDone()),
@@ -7536,6 +7586,7 @@ const ARC_DB = (() => {
     if (LOWFX) return;
     LOWFX = true;
     document.documentElement.classList.add('lowfx');
+    try { fitCanvas(); } catch (_) {}   // TDZ: açılışta gc henüz yok, ilk fitCanvas halleder
     try { if (_arcMusic) _arcMusic.setLite(); } catch (_) {}   // TDZ: açılışta _arcMusic henüz yok
     console.log('[ArcRise] düşük efekt modu açıldı');
   }
@@ -7543,6 +7594,7 @@ const ARC_DB = (() => {
     if (!LOWFX) return;
     LOWFX = false;
     document.documentElement.classList.remove('lowfx');
+    fitCanvas();
   }
   // 'auto': iki ayrı oturumda ölçümle düşük moda düşen telefon sonraki açılışlarda baştan düşük modda başlar
   const LOWN_KEY = 'arc_lowfx_n';
@@ -7576,7 +7628,8 @@ const ARC_DB = (() => {
   const bg = document.getElementById('bg');
   const ctx = gc.getContext('2d');
   const bctx = bg.getContext('2d');
-  gc.width = bg.width = W;
+  bg.width = W;
+  const LOW_SCALE = 0.7;   // düşük modda oyun canvas'ı 420 px genişlikte çizilir (piksel sayısı yarıya iner); çizim kodu hep W×H birimiyle çalışır
   // Canvas iç yüksekliğini ekran oranına eşitle → distorsiyon olmadan tüm ekranı doldurur.
   // Uzun ekranlarda daha çok dikey dünya görünür; mesafe/zorluk H_REF'e bağlı olduğu için adil kalır.
   const _dbg = location.search.indexOf('debug') >= 0
@@ -7600,7 +7653,10 @@ const ARC_DB = (() => {
     const cw = rect.width  || vw;
     const ch = rect.height || vh;
     H = Math.max(1, Math.round(W * (ch / cw)));
-    gc.height = bg.height = H;
+    bg.height = H;
+    const k = LOWFX ? LOW_SCALE : 1;
+    gc.width = Math.round(W * k); gc.height = Math.round(H * k);
+    ctx.setTransform(gc.width / W, 0, 0, gc.height / H, 0, 0);
     if (_dbg) {
       const sx = cw / W, sy = ch / H;
       _dbg.textContent =
@@ -8702,7 +8758,7 @@ const ARC_DB = (() => {
   }
   // HUD sayısına tek seferlik animasyon sınıfı (aynı sınıf tekrar gelirse baştan oynar)
   function hudFx(el, cls) {
-    if (!el) return;
+    if (!el || (LOWFX && cls !== 'rec-in')) return;   // sade modda zıplama yok (her biri zorunlu yerleşim + yeniden boyama)
     el.classList.remove('tick', 'bump', 'bump-big', 'rec-in'); void el.offsetWidth; el.classList.add(cls);
   }
   let _hudMeter = 0, _hudRecS = false, _hudRecD = false, _hudBestS = 0, _hudBestD = 0;   // HUD'daki BEST: günlükte günün en iyisi
@@ -9129,7 +9185,7 @@ const ARC_DB = (() => {
   // ── Flame Particles (Extreme mode frame effect) ──────────
   // Emit from wall edges (and top during play). Screen-space, drift inward+up.
   function spawnFlameParticles(dt) {
-    if (gameMode !== 'extreme') return;
+    if (gameMode !== 'extreme' || LOWFX) return;
     flameSpawnAcc += dt;
     const spawnInterval = 0.025; // ~40 particles/sec total
     while (flameSpawnAcc >= spawnInterval) {
@@ -9625,13 +9681,13 @@ const ARC_DB = (() => {
     const kMax = Math.floor((distOriginY() - topW) / pxPerM);
     if (kMax < kMin) return;
     ctx.save();
-    ctx.font = "10px 'Press Start 2P', monospace";
+    ctx.font = `${LOWFX ? 14 : 10}px 'Press Start 2P', monospace`;   // sade modda canvas küçük → yazı okunur kalsın
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let k = kMin; k <= kMax; k++) {
       const sy = W2S(distOriginY() - k * pxPerM);
       ctx.globalAlpha = 0.18;
       ctx.strokeStyle = '#9fd8ff';
-      ctx.setLineDash([6, 9]);
+      if (!LOWFX) ctx.setLineDash([6, 9]);
       ctx.beginPath(); holeHLine(walls.left + 4, walls.right - 4, sy); ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 0.40;
@@ -9662,7 +9718,7 @@ const ARC_DB = (() => {
       ctx.fillRect(walls.right,     0, 10, H);
       // Flickering ember highlights along the wall edges
       ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 12; i++) {
+      if (!LOWFX) for (let i = 0; i < 12; i++) {
         const y  = (i * H / 12 + (t * 30 % H)) % H;
         const a  = 0.35 + 0.25 * Math.sin(t + i * 1.3);
         const g  = ctx.createRadialGradient(walls.left - 5, y, 0, walls.left - 5, y, 22);
@@ -9979,6 +10035,16 @@ const ARC_DB = (() => {
     }
     ctx.restore();
   }
+  let _flameLow = null;
+  function flameSpriteLow() {   // Extreme engeli: bir kez çizilir (sade modda titreşim yok)
+    if (_flameLow) return _flameLow;
+    const c = document.createElement('canvas'), x = c.getContext('2d'), R = 42; c.width = c.height = R * 3;
+    const m = R * 1.5, g1 = x.createRadialGradient(m, m, 0, m, m, m), g2 = x.createRadialGradient(m, m - R * 0.25, 0, m, m, R);
+    g1.addColorStop(0, 'rgba(255,200,80,0.95)'); g1.addColorStop(0.45, 'rgba(255,100,40,0.85)'); g1.addColorStop(1, 'rgba(180,30,20,0)');
+    g2.addColorStop(0, 'rgba(255,250,200,0.98)'); g2.addColorStop(0.3, 'rgba(255,200,80,0.9)'); g2.addColorStop(0.7, 'rgba(255,90,30,0.92)'); g2.addColorStop(1, 'rgba(180,30,20,1)');
+    x.fillStyle = g1; x.fillRect(0, 0, m * 2, m * 2); x.fillStyle = g2; x.beginPath(); x.arc(m, m, R, 0, Math.PI * 2); x.fill();
+    return _flameLow = c;
+  }
   function drawObstacles() {
     const nowA = performance.now(), dtA = Math.min(0.1, (nowA - (_obsAt || nowA)) / 1000); _obsAt = nowA;
     const ghostNow = isGhost && scene === 'play';
@@ -9999,7 +10065,9 @@ const ARC_DB = (() => {
     for (const ob of obstacles) {
       const sx = ob._ox ?? ob.x, sy = W2S(ob._oy ?? ob.y);
       if (sy < -100 || sy > H + 100) continue;
-      if (flame) {
+      if (flame && LOWFX) {
+        const spr = flameSpriteLow(), h = ob.r * 1.5; ctx.drawImage(spr, sx - h, sy - h, h * 2, h * 2);
+      } else if (flame) {
         // Flame obstacle — animated radial gradient with shimmer
         const wobble = 1 + 0.05 * Math.sin(t + ob.x * 0.05);
         const R = ob.r * wobble;
@@ -10055,6 +10123,10 @@ const ARC_DB = (() => {
       ctx.save();
       { const o = holeOff(b.x, sy, HOLE_PICKUP_K); ctx.translate(o.x, o.y); }
       const glowR = b.r * 2.8 * (tutGlow3 < 1 ? (1 + (tutGlow3 - 0.55) * 0.6) : 1);
+      if (LOWFX) {
+        ctx.drawImage(_haloGreen, b.x - glowR, sy - glowR, glowR * 2, glowR * 2);
+        ctx.fillStyle = '#7CFF7A'; ctx.beginPath(); ctx.arc(b.x, sy, b.r, 0, Math.PI*2); ctx.fill(); ctx.restore(); continue;
+      }
       let g = ctx.createRadialGradient(b.x, sy, 0, b.x, sy, glowR);
       g.addColorStop(0, `rgba(124,255,122,${0.9 * tutGlow3})`);
       g.addColorStop(1, 'rgba(60,255,60,0)');
@@ -10074,6 +10146,10 @@ const ARC_DB = (() => {
       { const o = holeOff(b.x, sy, HOLE_PICKUP_K); ctx.translate(o.x, o.y); }
       // Büyük glow (görünür olmaları için r çok küçük, glow geniş tutulur)
       const glowR = Math.max(12, b.r * 9);
+      if (LOWFX) {
+        ctx.drawImage(_haloGold, b.x - glowR, sy - glowR, glowR * 2, glowR * 2);
+        ctx.fillStyle = '#FFE44D'; ctx.beginPath(); ctx.arc(b.x, sy, Math.max(2.5, b.r), 0, Math.PI*2); ctx.fill(); ctx.restore(); continue;
+      }
       const pulse = 0.8 + 0.2 * Math.sin(now * 5 + b.x);
       let g = ctx.createRadialGradient(b.x, sy, 0, b.x, sy, glowR);
       g.addColorStop(0,   `rgba(255,220,0,${.9 * pulse})`);
@@ -10103,10 +10179,13 @@ const ARC_DB = (() => {
       ctx.save();
       { const o = holeOff(b.x, sy, HOLE_PICKUP_K); ctx.translate(o.x, o.y); }
       // Mor glow
-      let g = ctx.createRadialGradient(b.x, sy, 0, b.x, sy, b.r * 3);
-      g.addColorStop(0, `rgba(180,80,255,${.85 * pulse})`);
-      g.addColorStop(1, 'rgba(100,0,200,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, sy, b.r * 3, 0, Math.PI*2); ctx.fill();
+      if (LOWFX) ctx.drawImage(_haloPurple, b.x - b.r * 3, sy - b.r * 3, b.r * 6, b.r * 6);
+      else {
+        let g = ctx.createRadialGradient(b.x, sy, 0, b.x, sy, b.r * 3);
+        g.addColorStop(0, `rgba(180,80,255,${.85 * pulse})`);
+        g.addColorStop(1, 'rgba(100,0,200,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, sy, b.r * 3, 0, Math.PI*2); ctx.fill();
+      }
       // Core
       ctx.fillStyle = '#b450ff';
       ctx.beginPath(); ctx.arc(b.x, sy, b.r, 0, Math.PI*2); ctx.fill();
@@ -10196,12 +10275,12 @@ const ARC_DB = (() => {
   let _greenHomeArrived = true;
   // Dönen (izli) parçacıklara toplam üst sınır: yeşil + hemen ardından altın üst üste binince
   // sayı ~60'ı aşıp kare atlatıyordu. Bütçe azsa yeni patlama daha az parçacıkla oluşur.
-  const HOME_MAX = () => LOWFX ? 30 : 56;
+  const HOME_MAX = () => LOWFX ? 10 : 56;
   // Her toplama en az 8 parçacık alır (yeşil halka / altın parlaması ilk varışla tetiklenir); bütçe doluysa
   // yer en eski dönüş parçacıklarından açılır → toplam HOME_MAX'ı aşmaz.
   function homeRoom(want) {
     let n = 0; for (const p of particles) if (p.home) n++;
-    const k = Math.min(want, Math.max(HOME_MAX() - n, 8));
+    const k = Math.min(want, Math.max(HOME_MAX() - n, LOWFX ? 3 : 8));
     let over = n + k - HOME_MAX();
     if (over > 0) {
       const drop = new Set(particles.filter(p => p.home).sort((a, b) => b.age - a.age).slice(0, over));
@@ -10210,7 +10289,7 @@ const ARC_DB = (() => {
     return k;
   }
   function spawnGreenPull(wx, wy) {
-    const count = homeRoom(LOWFX ? 20 : 36);
+    const count = homeRoom(LOWFX ? 6 : 36);
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4, spd = 1200 + Math.random() * 1600;
       particles.push({ home: true, age: -Math.random() * 0.06, x: wx, y: wy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
@@ -10226,12 +10305,12 @@ const ARC_DB = (() => {
     gr.addColorStop(0, `rgba(${r},${g},${b},0.9)`); gr.addColorStop(0.4, `rgba(${r},${g},${b},0.35)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
     x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
   }
-  const _haloGold = makeHalo(255, 200, 60), _haloGreen = makeHalo(124, 255, 122);
+  const _haloGold = makeHalo(255, 200, 60), _haloGreen = makeHalo(124, 255, 122), _haloPurple = makeHalo(180, 80, 255);
   // Altın toplama: aynı patlama → parçacıklar BİRER BİRER (≈45 ms arayla, karışık sırayla) izli dönüşle topa gelir;
   // varan her parçacık topu kısa bir altın parlamayla yakar.
   let _goldHitAt = -1, _goldHitN = 0;
   function spawnGoldHome(wx, wy) {
-    const count = homeRoom(LOWFX ? 12 : 20), order = [...Array(count).keys()].sort(() => Math.random() - 0.5);
+    const count = homeRoom(LOWFX ? 5 : 20), order = [...Array(count).keys()].sort(() => Math.random() - 0.5);
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4, spd = 1100 + Math.random() * 1800;
       particles.push({ home: true, gold: true, age: 0, homeAt: 0.28 + order[i] * 0.045, x: wx, y: wy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
@@ -10240,7 +10319,7 @@ const ARC_DB = (() => {
     }
   }
   function spawnGreenParticles(wx, wy) {
-    const count = 48; // more particles
+    const count = LOWFX ? 6 : 48; // more particles
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
       // Huge spread — wide velocity range
@@ -10261,7 +10340,7 @@ const ARC_DB = (() => {
 
   // Gold pickup burst (yellow/amber polygons)
   function spawnGoldParticles(wx, wy) {
-    const count = 56;
+    const count = LOWFX ? 6 : 56;
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
       const spd = 1100 + Math.random() * 1800;
@@ -10279,7 +10358,7 @@ const ARC_DB = (() => {
 
   // Rainbow burst — explodes along the horizontal PB line, not from a point
   function spawnRainbowParticles(wy, xLeft, xRight) {
-    const count = 140; // dense line burst
+    const count = LOWFX ? 14 : 140; // dense line burst
     const span  = xRight - xLeft;
     for (let i = 0; i < count; i++) {
       const x   = xLeft + (i / (count - 1)) * span + (Math.random() - 0.5) * 8;
@@ -10300,7 +10379,7 @@ const ARC_DB = (() => {
 
   // Purple booster burst (violet/magenta polygons)
   function spawnPurpleParticles(wx, wy) {
-    const count = 64; // a bit more — booster is a big event
+    const count = LOWFX ? 7 : 64; // a bit more — booster is a big event
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2 + Math.random() * 0.4;
       const spd = 1300 + Math.random() * 2000;
@@ -10318,7 +10397,7 @@ const ARC_DB = (() => {
 
   // Ölüm patlaması — ateşli (kırmızı→turuncu→sarı→beyaz) yoğun burst + şok dalgası
   function spawnDeathExplosion(wx, wy) {
-    const count = 120;
+    const count = LOWFX ? 18 : 120;
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 600 + Math.random() * 2600; // geniş hız aralığı → bazıları uzağa fırlar
@@ -10342,7 +10421,7 @@ const ARC_DB = (() => {
   }
 
   function updateParticles(dt) {
-    if (LOWFX && particles.length > 40) particles.splice(0, particles.length - 40);   // sade mod: en yeni 40 parçacık
+    if (LOWFX && particles.length > 18) particles.splice(0, particles.length - 18);   // sade mod: en yeni 18 parçacık
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       if (p.home) {   // yeşil: önce patlar (eski fizik), sonra hızlanarak topa döner, arkasında iz
@@ -10390,7 +10469,7 @@ const ARC_DB = (() => {
   function drawParticles() {
     if (!particles.length) return;
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
+    if (!LOWFX) ctx.globalCompositeOperation = 'lighter';
     for (const p of particles) {
       const sy = W2S(p.y);
       if (sy < -80 || sy > H + 80) continue;
@@ -10398,13 +10477,13 @@ const ARC_DB = (() => {
       const a  = Math.max(0, p.life);
       if (p.home) {   // geri dönen parçacık: ucuz çizim — tek yollu iz + düz çokgen (gradyanlı hale yok)
         const T = p.trail, col = p.gold ? '#ffc93a' : '#7CFF7A';
-        if (T.length >= 4) {
+        if (T.length >= 4 && !LOWFX) {
           ctx.strokeStyle = col; ctx.globalAlpha = 0.45; ctx.lineWidth = Math.max(1, p.r * 0.75); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           ctx.beginPath(); ctx.moveTo(T[0], W2S(T[1]));
           for (let j = 2; j < T.length; j += 2) ctx.lineTo(T[j], W2S(T[j + 1]));
           ctx.lineTo(p.x, sy); ctx.stroke();
         }
-        const pr = p.r * (p.age >= (p.homeAt ?? GREEN_BURST_S) ? 2.0 : 2.6);
+        const pr = p.r * (p.age >= (p.homeAt ?? GREEN_BURST_S) ? 2.0 : 2.6) * (LOWFX ? 0.7 : 1);
         ctx.fillStyle = col;
         if (!LOWFX) { const hs = p.gold ? _haloGold : _haloGreen, hr = pr * 2.4; ctx.globalAlpha = 0.55; ctx.drawImage(hs, p.x - hr, sy - hr, hr * 2, hr * 2); }   // yumuşak hale: önceden çizilmiş sprite
         ctx.globalAlpha = 0.95; ctx.fillStyle = p.gold ? '#fff0a8' : '#c4ffc2';
@@ -10412,7 +10491,7 @@ const ARC_DB = (() => {
         ctx.globalAlpha = 1;
         continue;
       }
-      const gR = p.r * 2.8;
+      const gR = p.r * (LOWFX ? 1.7 : 2.8);
       // Soft glow halo behind the polygon
       const sat = p.sat ?? 100, lt = p.light ?? 75;
       if (!LOWFX) {
@@ -10736,7 +10815,7 @@ const ARC_DB = (() => {
   function drawTrailLow(strokeFor, offY, waveAt, thickMul, comboT, glowBoost) {
     const N = 8, n = trail.length;
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (let pass = 0; pass < 2; pass++) for (let s = 1; s < n; s += N) {
+    for (let pass = 1; pass < 2; pass++) for (let s = 1; s < n; s += N) {   // yalnız çekirdek (geniş hale geçişi yok)
       const e = Math.min(n - 1, s + N - 1), m = (s + e) >> 1, t = m / (n - 1), a = trail[s - 1], b = trail[e];
       const mul = waveAt(W2S(trail[m].y));
       const al = Math.pow(t, 1.4) * (pass ? (0.85 + 0.15 * comboT) : (0.16 + 0.12 * comboT) * glowBoost) * mul;
@@ -11502,7 +11581,7 @@ const ARC_DB = (() => {
     haptic([15, 30, 15]);
   }
   function spawnShards(wx, wy, hue) {
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < (LOWFX ? 5 : 30); i++) {
       const ang = Math.random() * Math.PI * 2, spd = 700 + Math.random() * 1300;
       particles.push({ wx, wy, x: wx, y: wy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
         r: 2 + Math.random() * 4, life: 1, hue: hue + Math.random() * 20, sides: 3, rot: Math.random() * 6.28 });
@@ -11540,6 +11619,7 @@ const ARC_DB = (() => {
   const CR_C = 2 * Math.PI * 37, CR_GAP = 9, CR_SEG = CR_C / 3 - CR_GAP;
   let _comboSegBreak = false, _comboSegGold = false, _segEls = null, _crTrack = null, _crGold = null, _crBreakUntil = 0;
   function updateComboSegs(cm, win) {
+    if (LOWFX) win = Math.ceil(win * 16) / 16;   // halka 16 adımda boşalır → her karede yeniden boyanmaz
     const wrap = document.getElementById('combo-ring-wrap');
     if (!_segEls) {
       _segEls = [...wrap.querySelectorAll('.cr-seg')]; _crTrack = [...wrap.querySelectorAll('.cr-track')]; _crGold = wrap.querySelector('.cr-gold');
@@ -11689,7 +11769,7 @@ const ARC_DB = (() => {
         ghostSampled.push({ x: Math.round(player.x), y: Math.round(player.y), j: gl && (gd > GS_JUMP || _gsBreak) ? 1 : 0 }); _gsBreak = false; } }
 
     // Yeşil bantta (üst 2 kademe) oyuncudan ufak kıvılcımlar saçılır — combo sahnede hissedilsin
-    if (!tutActive && Math.ceil(energy * comboDisplayMax()) >= comboDisplayMax() - 1 && Math.random() < dt * 16) {
+    if (!LOWFX && !tutActive && Math.ceil(energy * comboDisplayMax()) >= comboDisplayMax() - 1 && Math.random() < dt * 16) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 150 + Math.random() * 250;
       particles.push({
@@ -11719,7 +11799,7 @@ const ARC_DB = (() => {
       if (_activeChal && _activeChal.role === 'recv') saveChalProg({ id: _activeChal.id, tries: _activeChal.tries + 1, best: _activeChal.best });
       spawnFloatText(player.x, player.y - 30, 'GO!', 120, 1.6); haptic(25);
       // Çizgi boyunca yukarı fırlayan yeşil-beyaz kıvılcımlar
-      for (let k = 0; k < 26; k++) {
+      for (let k = 0; k < (LOWFX ? 0 : 26); k++) {
         const wx = walls.left + (k + Math.random()) / 26 * (walls.right - walls.left), ang = -Math.PI / 2 + (Math.random() - .5) * 1.2, spd = 500 + Math.random() * 900;
         particles.push({ wx, wy: distOriginY(), x: wx, y: distOriginY(), vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2 + Math.random() * 3, life: 1, hue: 110 + Math.random() * 40, sides: 4, rot: Math.random() * 6.28 });
       }
@@ -11772,7 +11852,7 @@ const ARC_DB = (() => {
     const comboEl  = document.getElementById('combo-hud');
     const comboVal = document.getElementById('combo-val');
     if (energy > 0.01) {
-      comboEl.classList.add('active');
+      if (!comboEl.classList.contains('active')) comboEl.classList.add('active');
       // Hapta TOPLAM çarpan (süre × combo × booster); altında COMBO ×n + pencere çizgisi
       const cm = comboMul(), win = comboWindowFrac(), cap = comboCap();
       const totM = timeMulHud * cm * getBoostScoreMul();
@@ -11806,7 +11886,7 @@ const ARC_DB = (() => {
       // `_runMaxCombo`'da tutuluyor ve endGame'de stats'a yazılıyor; burası artık yazmıyor.
       // Color: cool (high) → warm (low)
 
-    } else {
+    } else if (comboEl.classList.contains('active')) {
       comboEl.classList.remove('active');
     }
 
@@ -12392,7 +12472,7 @@ const ARC_DB = (() => {
   function maybeInterstitial(then) {
     const ok = AdProvider.available() && !AdProvider.busy() && gameMode !== 'wife' && !_adContinueUsed
       && (stats.gamesTotal || 0) >= AdProvider.rules().minGames && _interRuns >= AdProvider.rules().runs
-      && AdProvider.sinceLastMs() >= AdProvider.rules().gapMs;
+      && AdProvider.sinceLastMs() >= AdProvider.rules().gapMs && AdProvider.interReady();
     if (!ok) { then(); return; }
     _interRuns = 0;
     try { ArcAn.track('ad_inter', {}); } catch(_){}
@@ -12993,6 +13073,7 @@ const ARC_DB = (() => {
   function setTxt(el, v) { if (el.textContent !== v) el.textContent = v; }
   // Yalnız tek yerden yazılan stiller için (son yazılan değer elemanda tutulur; tarayıcı değeri normalize ettiğinden geri okunmaz)
   function setStyle(el, prop, v) { const c = el._st || (el._st = {}); if (c[prop] !== v) { c[prop] = v; el.style.setProperty(prop, v); } }
+  let _hudAcc = 0, _perfT = 0, _perfN = 0, _perfSlow = 0;   // _perf*: son run'ın gerçek akıcılığı (Ayarlar'daki test satırı)
   function loop(ts) {
     const realDt = (ts - lastT) / 1000 || 0;   // gerçek kare süresi (FPS ölçümleri bununla; oyun dt'si aşağıda kırpılır)
     trackFps(realDt);
@@ -13063,10 +13144,12 @@ const ARC_DB = (() => {
 
     // BG canvas: grid + arcs + beat flash
     prepWarps(dtRaw);
-    bctx.clearRect(0, 0, W, H);
+    const lowPlay = LOWFX && (scene === 'play' || scene === 'over');   // tek katman: #bg gizli
+    if (!lowPlay) bctx.clearRect(0, 0, W, H);
     // Grid: play/over'da parallax (kamera hızının %45'i + üst/alt edge fade);
     // diğer sahnelerde yavaş zaman tabanlı kayma.
-    if (scene === 'play' || scene === 'over') {
+    if (lowPlay) { /* ızgara aşağıda, oyun canvas'ında */ }
+    else if (scene === 'play' || scene === 'over') {
       drawGrid(bctx, gridScrollY(), 0.11);
     } else {
       drawGrid(bctx, time * 22, 0.13);
@@ -13075,10 +13158,15 @@ const ARC_DB = (() => {
     tickModeDeco(dt);   // Settings mod seçicisi + açık High Scores sekmeleri (fonksiyon kendi denetler)
     tickPopupDeco(dt);
     tickWifeDeco(dt);
-    if (scene === 'play') { drawBgFlash(); } // gold flash vignette
+    if (scene === 'play' && !lowPlay) { drawBgFlash(); } // gold flash vignette
 
     // Game canvas
     ctx.clearRect(0, 0, W, H);
+    if (lowPlay) {   // yalnız kayan yatay çizgiler: hız hissi kalsın, tek çizim
+      ctx.strokeStyle = 'rgba(255,255,255,.075)'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let y = ((gridScrollY() % 80) + 80) % 80; y < H; y += 80) { ctx.moveTo(walls.left, y); ctx.lineTo(walls.right, y); }
+      ctx.stroke();
+    }
     // Time Slow "bullet time": önceki kare hafif büyütülüp soluk çizilir → hareket eden her şey merkezden dışa
     // doğru akan hayalet izler bırakır (zoom-blur gibi); üstte renk soluklaşır, kenarlar kararır.
     const btOn = !!(activeAbility && activeAbility.key === 'timeslow' && scene === 'play' && dyingT < 0);
@@ -13117,7 +13205,10 @@ const ARC_DB = (() => {
 
     if (scene === 'play' && running) {
       if (dt > 0.025) { step(dt / 2); step(dt / 2); } else step(dt);
-      setTxt(hScore, gameMode === 'wife' ? String(_vanGreens) : pad(Math.floor(score)));
+      // sade modda skor/mesafe yazısı saniyede ~8 kez yenilenir (her değişim üst paneli yeniden boyatıyor)
+      _hudAcc += realDt; const hudNow = !LOWFX || _hudAcc >= 0.12; if (hudNow) _hudAcc = 0;
+      _perfT += Math.min(1, realDt); _perfN++; if (realDt > 0.034) _perfSlow++;
+      if (hudNow) setTxt(hScore, gameMode === 'wife' ? String(_vanGreens) : pad(Math.floor(score)));
       // skor efektleri: rekor geçilince altın + parlama; yoksa kazanım büyüklüğüne göre zıplama
       if (!_hudRecS && _hudBestS > 0 && score > _hudBestS && !_activeChal && gameMode !== 'wife') { _hudRecS = true; hScore.classList.add('rec'); hudFx(hScore, 'rec-in'); }
       else if (_scoreBump) hudFx(hScore, _scoreBump >= 20 ? 'bump-big' : 'bump');
@@ -13134,7 +13225,7 @@ const ARC_DB = (() => {
       const distCm = (distancePx / H_REF) * CM_PER_SCREEN;
       const dEl = document.getElementById('h-dist');
       if (dEl) {
-        setTxt(dEl, fmtDist(distCm));
+        if (hudNow) setTxt(dEl, fmtDist(distCm));
         // her metrede kısa büyüme + yeşil parlama; en iyi mesafe geçilince altın
         const m = Math.floor(distCm / 100);
         if (!_hudRecD && _hudBestD >= 100 && distCm > _hudBestD && !_activeChal) { _hudRecD = true; dEl.classList.add('rec'); hudFx(dEl, 'rec-in'); _hudMeter = m; }
@@ -13213,7 +13304,7 @@ const ARC_DB = (() => {
   //   Zorunlu ekranda mağazaya gidip hâlâ eski sürümle dönene "PLAY ANYWAY" çıkar (Play güncellemeyi henüz
   //   sunmuyorsa kimse kilitlenmesin); strict: true bunu kapatır. Dosya okunamazsa oyun normal açılır.
   // Sayıları ancak yeni sürüm Play'de YAYINDAYKEN yükselt.
-  const ARC_BUILD = 4;
+  const ARC_BUILD = 5;
   const AppUpdate = (() => {
     const URL_ = 'https://bugrasulukcu.github.io/arcrise-version.json', STORE = 'market://details?id=com.arcrise.game';
     let info = null, last = -1e9, tried = false, skipped = 0;
@@ -13268,7 +13359,7 @@ const ARC_DB = (() => {
     const el = document.getElementById('ads-diag'); if (!el) return;
     const t = AdProvider.diag(); el.hidden = !t; if (!t) return;
     const wv = (/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || '?';
-    el.textContent = `v${ARC_BUILD} · ${t} — WebView ${wv} · ${_fpsCur || '?'} fps${LOWFX ? ' low' : ''} · audio ${sfxCtx ? Math.round(sfxCtx.sampleRate / 1000) + 'k' : '-'}${_arcMusic && _arcMusic.lite ? ' lite' : ''}`;
+    el.textContent = `v${ARC_BUILD} · ${t} — WebView ${wv} · ${_perfT > 2 ? `run ${Math.round(_perfN / _perfT)} fps, ${Math.round(100 * _perfSlow / _perfN)}% slow` : 'run -'}${LOWFX ? ' low' : ''} · audio ${sfxCtx ? Math.round(sfxCtx.sampleRate / 1000) + 'k' : '-'}${_arcMusic && _arcMusic.lite ? ' lite' : ''}`;
     if (scene === 'settings') setTimeout(() => { if (scene === 'settings') showDiag(); }, 2000);
   }
   function showScene(s) {
@@ -13283,6 +13374,7 @@ const ARC_DB = (() => {
       if (s === 'over') _trialRunDone = true;
       else if (s !== 'play') { endThemeTrial(); return; }
     }
+    if (s === 'play' && scene !== 'play') { _perfT = 0; _perfN = 0; _perfSlow = 0; }
     scene = s;
     document.documentElement.classList.toggle('in-play', s === 'play' || s === 'over');
     if (s !== 'play' && _musicPlaying() && !_fadeStopT) stopBgMusic();   // menü/ayar/profil: müzik yok
@@ -13316,6 +13408,7 @@ const ARC_DB = (() => {
   }
   // Reklam: arayüz açıldıktan sonra onay (AB/UK) → iOS takip izni → SDK başlat → reklamları önceden yükle (web'de hiçbir şey yapmaz)
   setTimeout(() => { AdProvider.init(); }, 1200);
+  document.getElementById('ad-wait-cancel').addEventListener('click', () => AdProvider.cancelWait());
 
   // ── Reset Data ────────────────────────────────────────────
   async function doReset() {
@@ -18509,6 +18602,7 @@ const ARC_DB = (() => {
   let _backRunT = -1e9;
   window.ArcBack = () => {
     if (document.getElementById('fake-ad')) return 'ok';
+    if (AdProvider.cancelWait()) return 'ok';
     const upd = AppUpdate.back(); if (upd) return upd;
     // En üstteki açık pencere: önce z-index, eşitse HTML'de sonra gelen
     const zi = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
