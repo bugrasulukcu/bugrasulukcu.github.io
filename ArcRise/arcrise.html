@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-ECD3SbMBqoJS+hHcIehHaMBXQWzhoAKC95SDvgsGM48=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-L1Tiky5uABXogIgFHNeCnoDCmcdB8ziozFYYyaRvm+0=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -423,7 +423,7 @@
        cam efekti orada kalır — eskiden bir kez düşük moda düşünce tüm menüler oturum boyu camsız kalıyordu. */
     html.lowfx.in-play * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     html.lowfx.in-play .gl-glass { background-color: rgba(9,10,16,.9) !important; }
-    /* Yükün çoğu ekran boyama: arka plan katmanı kapalı (ızgara oyun canvas'ında), HUD'da geçiş/dalga yok, oyun sonu bulanıklığı yerine soluklaştırma */
+    /* Yükün çoğu ekran boyama: arka plan katmanı kapalı (ızgara yok, yalnız 10 cm çizgileri), HUD'da geçiş/dalga yok, oyun sonu bulanıklığı yerine soluklaştırma */
     html.lowfx.in-play #bg, html.lowfx #combo-wave, html.lowfx #combo-fx { display: none !important; }
     html.lowfx #combo-ring * { transition: none !important; }
     html.lowfx .stack { transition: none; }
@@ -9605,7 +9605,7 @@ const ARC_DB = (() => {
   // Grid çizimi — fluid hissi için:
   //   - Yatay çizgiler, kaydırma offset'inin kesirini de kullanır (alt-piksel)
   //   - Üst ve alt kenarlarda alpha'ya gradient maske uygulanır (lines hard pop yapmaz)
-  function drawGrid(ctx2, oy = 0, alpha = 0.13, sz = 40) {
+  function drawGrid(ctx2, oy = 0, alpha = 0.13, sz = 40, x0 = 0) {
     ctx2.save();
     ctx2.strokeStyle  = '#fff';
     ctx2.lineWidth    = aaOn ? 1 : 0.5;
@@ -9642,7 +9642,7 @@ const ARC_DB = (() => {
         ctx2.globalAlpha = a; ctx2.beginPath(); ctx2.moveTo(0, yy); ctx2.lineTo(W, yy); ctx2.stroke();
       }
       ctx2.globalAlpha = alpha * 0.75; ctx2.beginPath();
-      for (let x = 0; x < W; x += sz) { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
+      for (let x = x0; x < W; x += sz) { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
       ctx2.stroke(); ctx2.restore(); return;
     }
     for (let y = -sz + off; y < H + sz; y += sz) {
@@ -9660,7 +9660,7 @@ const ARC_DB = (() => {
     }
     // Dikey çizgiler — sabit, alpha sabit (yatay edge'lere değer)
     ctx2.globalAlpha = alpha * 0.75;
-    for (let x = 0; x < W; x += sz) {
+    for (let x = x0; x < W; x += sz) {
       ctx2.beginPath();
       if (wl.length && hit(x + half, 1)) bent(x + half, 0, x + half, H, Math.ceil(H / WS), alpha * 0.75);
       else { ctx2.moveTo(x + half, 0); ctx2.lineTo(x + half, H); }
@@ -9671,28 +9671,27 @@ const ARC_DB = (() => {
   }
 
   // ── Mesafe milestone'ları ────────────────────────────────
-  // Her tam metrede koridor boyunca kesikli çizgi + "kM" etiketi, ayrıca
+  // Her 10 cm'de ince çizgi + "0.4M" etiketi, her tam metrede belirgin kesikli çizgi + "kM" (tüm modlar; Low'da tek zemin işareti)
     function drawMilestoneLines() {
     if (tutActive) return;
-    const m = Math.max(0, (distancePx / H_REF) * CM_PER_SCREEN) / 100; // metre
-    const pxPerM = 100 * H_REF / CM_PER_SCREEN;
+    const pxPer10 = 10 * CM_PX;
     const topW = S2W(-30), botW = S2W(H + 30);
-    const kMin = Math.max(1, Math.ceil((distOriginY() - botW) / pxPerM));
-    const kMax = Math.floor((distOriginY() - topW) / pxPerM);
+    const kMin = Math.max(1, Math.ceil((distOriginY() - botW) / pxPer10));
+    const kMax = Math.floor((distOriginY() - topW) / pxPer10);
     if (kMax < kMin) return;
     ctx.save();
-    ctx.font = `${LOWFX ? 14 : 10}px 'Press Start 2P', monospace`;   // sade modda canvas küçük → yazı okunur kalsın
+    ctx.font = `15px 'Press Start 2P', monospace`;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let k = kMin; k <= kMax; k++) {
-      const sy = W2S(distOriginY() - k * pxPerM);
-      ctx.globalAlpha = 0.18;
+      const sy = W2S(distOriginY() - k * pxPer10), full = k % 10 === 0;
+      ctx.globalAlpha = full ? 0.42 : 0.26; ctx.lineWidth = full ? 2.5 : 1.5;
       ctx.strokeStyle = '#9fd8ff';
-      if (!LOWFX) ctx.setLineDash([6, 9]);
+      if (full && !LOWFX) ctx.setLineDash([6, 9]);
       ctx.beginPath(); holeHLine(walls.left + 4, walls.right - 4, sy); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.globalAlpha = 0.40;
+      ctx.globalAlpha = (full ? 0.75 : 0.5) * Math.max(0, Math.min(1, (sy - 200) / 60));   // üst panelin altında yazı görünmesin
       ctx.fillStyle = '#9fd8ff';
-      { const o = holeOff(walls.right - 10, sy - 10); ctx.fillText(k + 'M', walls.right - 10 + o.x, sy - 10 + o.y); }
+      { const o = holeOff(walls.right - 10, sy - 14); ctx.fillText(full ? k / 10 + 'M' : (k / 10).toFixed(1) + 'M', walls.right - 10 + o.x, sy - 14 + o.y); }
     }
     ctx.restore();
   }
@@ -11288,7 +11287,11 @@ const ARC_DB = (() => {
   const W2S = y => y - camY;
   // Arka plan ızgarası: dünya ile AYNI yönde, %45 hızla kayar. Top yükseldikçe camY azalır → nesneler
   // ekranda aşağı iner; ızgara da aşağı inmeli (eskiden camY'nin kendisi verildiği için ters, yukarı kayıyordu).
-  const gridScrollY = () => -camY * 0.45;
+  // Oyun ızgarası = cetvel: 1 kare = 1 oyun cm'si, sıfırı başlangıç çizgisi ve dünyayla birebir kayar → geçilen her
+  // çizgi mesafe sayacındaki 0.01m'dir. (Eskiden 40 px'lik, %45 hızla kayan süs desendi.) Dünya genişliği sabit olduğundan
+  // her ekranda orantılı ölçeklenir. 10 cm çizgileri + etiketleri: drawMilestoneLines.
+  const CM_PX = H_REF / CM_PER_SCREEN;
+  const gridScrollY = () => W2S(distOriginY());
   const S2W = y => y + camY;
 
   // Duvardan sekme (Ghost / Shield / tutorial). Eskiden yalnız dönüş yönü çevriliyordu: gidiş
@@ -13148,9 +13151,9 @@ const ARC_DB = (() => {
     if (!lowPlay) bctx.clearRect(0, 0, W, H);
     // Grid: play/over'da parallax (kamera hızının %45'i + üst/alt edge fade);
     // diğer sahnelerde yavaş zaman tabanlı kayma.
-    if (lowPlay) { /* ızgara aşağıda, oyun canvas'ında */ }
+    if (lowPlay) { /* ızgara yok; yalnız 10 cm mesafe çizgileri (drawMilestoneLines) */ }
     else if (scene === 'play' || scene === 'over') {
-      drawGrid(bctx, gridScrollY(), 0.11);
+      drawGrid(bctx, gridScrollY(), 0.10, CM_PX, walls.left);
     } else {
       drawGrid(bctx, time * 22, 0.13);
     }
@@ -13162,11 +13165,6 @@ const ARC_DB = (() => {
 
     // Game canvas
     ctx.clearRect(0, 0, W, H);
-    if (lowPlay) {   // yalnız kayan yatay çizgiler: hız hissi kalsın, tek çizim
-      ctx.strokeStyle = 'rgba(255,255,255,.075)'; ctx.lineWidth = 1.5; ctx.beginPath();
-      for (let y = ((gridScrollY() % 80) + 80) % 80; y < H; y += 80) { ctx.moveTo(walls.left, y); ctx.lineTo(walls.right, y); }
-      ctx.stroke();
-    }
     // Time Slow "bullet time": önceki kare hafif büyütülüp soluk çizilir → hareket eden her şey merkezden dışa
     // doğru akan hayalet izler bırakır (zoom-blur gibi); üstte renk soluklaşır, kenarlar kararır.
     const btOn = !!(activeAbility && activeAbility.key === 'timeslow' && scene === 'play' && dyingT < 0);
@@ -13304,7 +13302,7 @@ const ARC_DB = (() => {
   //   Zorunlu ekranda mağazaya gidip hâlâ eski sürümle dönene "PLAY ANYWAY" çıkar (Play güncellemeyi henüz
   //   sunmuyorsa kimse kilitlenmesin); strict: true bunu kapatır. Dosya okunamazsa oyun normal açılır.
   // Sayıları ancak yeni sürüm Play'de YAYINDAYKEN yükselt.
-  const ARC_BUILD = 5;
+  const ARC_BUILD = 6;
   const AppUpdate = (() => {
     const URL_ = 'https://bugrasulukcu.github.io/arcrise-version.json', STORE = 'market://details?id=com.arcrise.game';
     let info = null, last = -1e9, tried = false, skipped = 0;
