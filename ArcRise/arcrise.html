@@ -101,7 +101,7 @@
   <!-- CSP: XSS'e ikinci savunma hattı — enjekte kod dış script yükleyemez /
        veri sızdıramaz. Yeni bir dış servis eklersen buraya da eklemen gerekir!
        (gstatic/google.com script+frame: ileride App Check reCAPTCHA için hazır.) -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-I2a2S9ZeiSf17oAleh5RfLXvWVleLAPHzeMBazA8ulM=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-R8H5dWkmimZqppuh0DocyTumg0GH7dI+jcqjB2FgDOE=' 'sha256-tS/C4Dyyy+JTCQiq0jtN4luOYnnjo7+DS8uVsYwofKY=' 'sha256-llykKfFb6f0JmQ7X0Y7BIS8yTeThhF4jY17tK4od73Q=' 'sha256-m0mHrOJFMuY5/ImRh3iIr2vccJj4ai4BG1grAcHqOvw=' https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/ https://www.gstatic.com/firebasejs/10.12.2/ https://www.gstatic.com/recaptcha/ https://www.google.com/recaptcha/ https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://www.googletagmanager.com; media-src 'self' blob: data:; connect-src 'self' https://bugrasulukcu.github.io/arcrise-version.json https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'">
   <link rel="icon" type="image/png" href="PNG/GAME_ICON.png">
   <link rel="apple-touch-icon" href="PNG/GAME_ICON.png">
   <!-- Sarpanch (OFL-1.1) uygulamanin icinde: FONTS/. Google Fonts'tan cekilince
@@ -4027,10 +4027,10 @@
       z-index: 16; pointer-events: none;
       display: none;
     }
-    #booster-hud.active { display: block; }
+    #booster-hud.active { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 94vw; }
     /* Combo bölümü (hap + COMBO etiketi + 3 parçalı çubuk) her durumda aynı yeri kaplar → booster hep onun altında
        (eskiden yalnız combo açıkken kayıyordu; zincir çubuğu booster hapının altında kalıyordu) */
-    #booster-pill {
+    .booster-pill {
       display: flex; align-items: center; gap: 10px;
       background: rgba(10,6,24,0.88);
       border: 1.5px solid rgba(180,80,255,.55);
@@ -4039,13 +4039,17 @@
       backdrop-filter: blur(8px);
       box-shadow: 0 0 14px rgba(180,80,255,.20);
     }
-    #booster-icon { font-size: 23.5px; display: inline-flex; align-items: center; }
-    #booster-name { white-space: nowrap; font-size: 13px; letter-spacing: 1.4px; color: #cc88ff; }
-    #booster-bar-wrap {
+    .booster-icon { font-size: 20px; line-height: 1; height: 24px; display: inline-flex; align-items: center; }
+    .booster-name { white-space: nowrap; font-size: 13px; letter-spacing: 1.4px; color: #cc88ff; }
+    .booster-bar-wrap {
       width: 64px; height: 5px; background: rgba(255,255,255,.12);
       border-radius: 3px; overflow: hidden;
     }
-    #booster-bar {
+    /* Birden çok boost: yer kaplamasın diye küçük kutular (ikon + altında süre); yeni alınan ~1.4 sn adıyla görünür */
+    #booster-hud.many .booster-pill:not(.fresh) { flex-direction: column; gap: 4px; padding: 6px 9px 7px; border-radius: 14px; }
+    #booster-hud.many .booster-pill:not(.fresh) .booster-name { display: none; }
+    #booster-hud.many .booster-pill:not(.fresh) .booster-bar-wrap { width: 30px; height: 4px; }
+    .booster-bar {
       height: 100%; background: #cc88ff; border-radius: 3px;
       transition: width .1s linear;
     }
@@ -4514,13 +4518,7 @@
         <div id="combo-sub"><span id="combo-lbl">COMBO <b id="combo-cm">×2</b></span></div>
       </div>
       <!-- Booster indicator (active mid-game purple pickup) -->
-      <div id="booster-hud">
-        <div id="booster-pill">
-          <span id="booster-icon"></span>
-          <span id="booster-name">BOOST</span>
-          <div id="booster-bar-wrap"><div id="booster-bar" style="width:100%"></div></div>
-        </div>
-      </div>
+      <div id="booster-hud"></div>
       <!-- Equippable booster slots (sadece satın alınanlar görünür) -->
       <div id="slot-hud">
         <button class="slot slot-pos-0 slot-c0" id="slot-1" data-slot="0" aria-label="Slot 1"><span class="slot-icon"></span><span class="slot-empty"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span></button>
@@ -8468,12 +8466,15 @@ const ARC_DB = (() => {
 
   // ── Booster state ────────────────────────────────────────
   // types: 'wide','narrow','magnet','x2','x3','x4','ghost','speed'
-  let boosterType = null, boosterTime = 0, boosterDur = 0;
+  // Boost'lar ÜST ÜSTE BİNER: her birinin kendi süresi vardır, dolan biter, kalanlar sürer.
+  //   boosts[tür] = { time: kalan, dur: çubuğun dolu hâli, age: başlayalı geçen süre, el: HUD kutusu }
+  // Aynı boost yeniden alınırsa süresine eklenir (en çok 2 katı). Birlikte olamayanlar tek yuva paylaşır: ×2/×3/×4 (yükseği
+  // kalır, süre eklenir) ve Wide/Tight (sonuncusu geçerli).
+  const boosts = {};
+  const boostOn = t => t in boosts, boostCount = () => Object.keys(boosts).length;
+  const BOOST_SLOT = [['x2', 'x3', 'x4'], ['wide', 'narrow']];
   let isGhost = false, hasShield = false;
   const BOOSTER_EL   = document.getElementById('booster-hud');
-  const BOOSTER_ICON = document.getElementById('booster-icon');
-  const BOOSTER_NAME = document.getElementById('booster-name');
-  const BOOSTER_BAR  = document.getElementById('booster-bar');
   // Booster ikonları TEK yerden: hem oyundaki topun üstünde (canvas) hem üstteki HUD kutusunda aynı şekil görünür.
   // Her parça: [yol, çizgi kalınlığı (0 = dolu), koyu mu]. Kutu 24×24.
   const BOOST_GLYPH = {
@@ -8539,27 +8540,37 @@ const ARC_DB = (() => {
   let _rouletteTimer = null, _roulettePending = false;
   function cancelRoulette() {
     if (_rouletteTimer) { clearInterval(_rouletteTimer); _rouletteTimer = null; }
-    _roulettePending = false;
+    _roulettePending = false; _rouletteFinal = null;
+    if (_rouletteEl) { _rouletteEl.remove(); _rouletteEl = null; boostHudState(); }
   }
+  // HUD kutusu
+  function boostPill(type, name, color) {
+    const el = document.createElement('div'); el.className = 'booster-pill';
+    el.innerHTML = '<span class="booster-icon"></span><span class="booster-name"></span><div class="booster-bar-wrap"><div class="booster-bar"></div></div>';
+    el._icon = el.children[0]; el._bar = el.querySelector('.booster-bar');
+    el.children[1].textContent = name; el.children[1].style.color = color; el._bar.style.background = color; el._bar.style.width = '100%';
+    if (type) boosterIcon(type, el._icon);
+    BOOSTER_EL.appendChild(el); boostFresh(el);
+    boostHudState(); return el;
+  }
+  function boostFresh(el) {   // adıyla yalnız en son alınan görünür; öncekiler hemen küçülür (görüşü kapatmasın)
+    for (const o of BOOSTER_EL.children) o.classList.toggle('fresh', o === el);
+    clearTimeout(el._ft); el._ft = setTimeout(() => el.classList.remove('fresh'), 1400);
+  }
+  function boostHudState() {
+    const n = BOOSTER_EL.childElementCount;
+    BOOSTER_EL.classList.toggle('active', n > 0); BOOSTER_EL.classList.toggle('many', n > 1);
+  }
+  let _rouletteEl = null, _rouletteFinal = null;
   function startMysteryRoulette(finalType) {
-    cancelRoulette();
-    _roulettePending = true;
+    if (_roulettePending) { const f = _rouletteFinal; cancelRoulette(); applyBooster(f); }   // ilk Mystery dönerken ikincisi alındı: ilki yanmasın
+    _roulettePending = true; _rouletteFinal = finalType;
     const pool = ['wide','narrow','magnet','xmult','ghost','speed','bounce','hole'];
-    BOOSTER_NAME.textContent = 'MYSTERY';
-    BOOSTER_NAME.style.color = '#ffffff';
-    BOOSTER_BAR.style.background = '#ffffff';
-    BOOSTER_BAR.style.width = '100%';
-    BOOSTER_EL.classList.add('active');
+    const el = _rouletteEl = boostPill(null, 'MYSTERY', '#ffffff');
     let ticks = 0;
     _rouletteTimer = setInterval(() => {
-      ticks++;
-      const t = pool[Math.floor(Math.random() * pool.length)];
-      const info = BOOSTER_INFO[t];
-      boosterIcon(t, BOOSTER_ICON);
-      if (ticks >= 8) {
-        cancelRoulette();
-        applyBooster(finalType);
-      }
+      boosterIcon(pool[Math.floor(Math.random() * pool.length)], el._icon);
+      if (++ticks >= 8) { cancelRoulette(); applyBooster(finalType); }
     }, 75);
   }
 
@@ -8573,34 +8584,48 @@ const ARC_DB = (() => {
     applyBooster(resolveBoosterType(type), durOverride);
   }
   function applyBooster(type, durOverride) {
-    cancelRoulette();
+    const k = runLuckyBoost ? 2 : 1;   // Lucky Boost (eşya): o run'daki tüm booster'lar 2× uzun sürer.
+    const dur = (durOverride || BOOSTER_INFO[type].dur) * k;
+    let left = boostOn(type) ? boosts[type].time : 0;
+    const slot = BOOST_SLOT.find(g => g.includes(type));
+    if (slot) for (const o of slot) if (o !== type && boostOn(o)) {
+      if (slot[0] === 'x2') { left = Math.max(left, boosts[o].time); if (o > type) type = o; }   // ×N: yükseği kalır, süre eklenir
+      if (o !== type) dropBoost(o);
+    }
+    if (slot && slot[0] === 'x2') for (const o of slot) if (o !== type && boostOn(o)) dropBoost(o);
+    const time = Math.min(Math.max(dur, BOOSTER_INFO[type].dur * k * 2), left + dur);
     const info = BOOSTER_INFO[type];
-    // Lucky Boost (eşya): o run'daki tüm booster'lar 2× uzun sürer.
-    const dur = (durOverride || info.dur) * (runLuckyBoost ? 2 : 1);
-    boosterType = type; boosterDur = dur; boosterTime = dur;
-    isGhost   = (type === 'ghost');
-    hasShield = (type === 'shield');
+    if (boostOn(type)) { const b = boosts[type]; b.time = b.dur = time; boostFresh(b.el); }
+    else boosts[type] = { time, dur: time, age: 0, el: boostPill(type, info.name, info.color) };
+    if (type === 'ghost') isGhost = true;
     if (type === 'speed') player.speed = GAME_SPEED * 1.6;
-    boosterIcon(type, BOOSTER_ICON);
-    BOOSTER_NAME.textContent = info.name;
-    BOOSTER_NAME.style.color = info.color;
-    BOOSTER_BAR.style.background = info.color;
-    BOOSTER_EL.classList.add('active');
-    if (_arcMusic) _arcMusic.booster(dur);   // booster parlaklığı (müzik kısılmaz)
+    if (_arcMusic) _arcMusic.booster(Math.max(...Object.values(boosts).map(b => b.time)));   // booster parlaklığı (müzik kısılmaz)
   }
-
-  function clearBooster() {
+  function dropBoost(type) {
+    const b = boosts[type]; if (!b) return;
+    delete boosts[type]; b.el.remove(); boostHudState();
+    if (type === 'ghost') isGhost = !!(activeAbility && activeAbility.key === 'phaseburst');   // Ghost yeteneği hâlâ sürüyorsa kalır
+    if (type === 'speed') player.speed = GAME_SPEED; // GAME_SPEED is already dynamic in extreme
+  }
+  function tickBoosts(dt) {
+    for (const type in boosts) {
+      const b = boosts[type]; b.time -= dt; b.age += dt;
+      if (b.time <= 0) { dropBoost(type); continue; }
+      const w = Math.round(b.time / b.dur * 100) + '%';
+      if (b.el._bar.style.width !== w) b.el._bar.style.width = w;
+    }
+  }
+  function clearBooster() {   // hepsi (yeni run)
     cancelRoulette();
-    boosterType = null; boosterTime = 0;
+    for (const t in boosts) dropBoost(t);
     isGhost = false; hasShield = false;
-    player.speed = GAME_SPEED; // GAME_SPEED is already dynamic in extreme
-    BOOSTER_EL.classList.remove('active');
+    player.speed = GAME_SPEED;
   }
 
   function getRadius() {
     let base;
-    if (boosterType === 'wide')        base = W / 3;
-    else if (boosterType === 'narrow') base = W / 5;
+    if (boostOn('wide'))        base = W / 3;
+    else if (boostOn('narrow')) base = W / 5;
     else                                base = W / 4;
     const mult = 1 + gUpg('radiusActive') * 0.10;
     return base * mult;
@@ -9549,8 +9574,8 @@ const ARC_DB = (() => {
   // Mor booster: süre boyunca tüm oyun alanı yavaşça dalgalanır (tam alan warp'ı)
   const BOOST_WARP_A = 6;
   // Kara delik booster'ı: 0→1 açılış / kapanış
-  const holeEnv = () => (boosterType === 'hole' && scene === 'play' && dyingT < 0)
-    ? Math.max(0, Math.min(1, (boosterDur - boosterTime) / 0.5, boosterTime / 0.6)) : 0;
+  const holeEnv = () => (boostOn('hole') && scene === 'play' && dyingT < 0)
+    ? Math.max(0, Math.min(1, boosts.hole.age / 0.5, boosts.hole.time / 0.6)) : 0;
   // Duvarın topa doğru bükülmesi (px). Pay, topun duvara kalan boşluğunun %78'ini geçmez → bükülen duvar topa düz duvardan
   // ÖNCE asla değmez; çarpışma düz duvardan hesaplanmaya devam eder ve görüntüyle hep tutarlıdır.
   let _he = 0;   // bu karedeki şiddet (prepWarps yazar)
@@ -9585,8 +9610,8 @@ const ARC_DB = (() => {
       if (he > 0) { sg = Math.max(sg, 70 + 90 * he); A = Math.max(A, 22 + 38 * he); }   // kara delik booster'ı: derin ve geniş çukur
       _wl.push(_hole = { k: 2, x: player.x, y: W2S(player.y), A, sg, sw: 0.9 * he, reach: sg * 3 });
     }
-    if (scene === 'play' && boosterType && boosterType !== 'hole' && boosterTime > 0 && dyingT < 0) {   // mor booster: tam alan dalgası
-      const env = Math.min(1, (boosterDur - boosterTime) / 0.5, boosterTime / 0.6);
+    if (scene === 'play' && boostCount() && !boostOn('hole') && dyingT < 0) {   // mor booster: tam alan dalgası
+      const env = Math.max(...Object.values(boosts).map(b => Math.min(1, b.age / 0.5, b.time / 0.6)));
       if (env > 0) _wl.push({ k: 3, x: 0, y: 0, A: BOOST_WARP_A * env, ph: performance.now() / 1000 * 2.2, reach: 1e9 });
     }
   }
@@ -9870,7 +9895,7 @@ const ARC_DB = (() => {
   function drawSpecialWalls() {
     const env = _he, ex = gameMode === 'extreme';
     if (env <= 0) return false;
-    ctx.save();
+    ctx.save(); ctx.globalAlpha = _obsA;
     {
       const N = LOWFX ? 32 : 52, xl = [], xr = [];
       for (let i = 0; i <= N; i++) { const y = i / N * H; xl.push(walls.left + wallBend(true, y, env)); xr.push(walls.right - wallBend(false, y, env)); }
@@ -10412,9 +10437,9 @@ const ARC_DB = (() => {
   // Aktif booster skoru kaç ile çarpıyor (x2/x3/x4 → 2/3/4, diğerleri → 1)
   function getBoostScoreMul() {
     const ring = _ringMulT > 0 ? 2 : 1;   // ×2 halkası booster'la çarpılır
-    if (boosterType === 'x2') return 2 * ring;
-    if (boosterType === 'x3') return 3 * ring;
-    if (boosterType === 'x4') return 4 * ring;
+    if (boostOn('x2')) return 2 * ring;
+    if (boostOn('x3')) return 3 * ring;
+    if (boostOn('x4')) return 4 * ring;
     return ring;
   }
 
@@ -11167,9 +11192,9 @@ const ARC_DB = (() => {
       ctx.beginPath(); ctx.arc(px, py, rr, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
-    if (scene === 'play' && boosterType === 'bounce') {      // Bounce: yaylı limon halka, sekince genişleyip geri toplanır
+    if (scene === 'play' && boostOn('bounce')) {      // Bounce: yaylı limon halka, sekince genişleyip geri toplanır
       const k = Math.max(0, 1 - (nowMs - _boingAt) / 320), wob = Math.sin(k * Math.PI * 3) * 7 * k;
-      ctx.strokeStyle = boosterTime < 1 && Math.sin(nowMs / 45) > 0 ? 'rgba(182,255,60,.25)' : 'rgba(182,255,60,.95)'; ctx.lineWidth = 3.5;
+      ctx.strokeStyle = boosts.bounce.time < 1 && Math.sin(nowMs / 45) > 0 ? 'rgba(182,255,60,.25)' : 'rgba(182,255,60,.95)'; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(px, py, r + 8 + wob, 0, Math.PI * 2); ctx.stroke();
     }
     { const he = _he;                                  // Kara delik: topun çevresinde dönen madde diski
@@ -11229,22 +11254,19 @@ const ARC_DB = (() => {
 
   // ── Booster Border ───────────────────────────────────────
   function drawBoosterBorder() {
-    if (!boosterType || boosterDur <= 0) return;
-    const frac  = Math.max(0, boosterTime / boosterDur);
-    if (frac < 0.01) return;
-    const maxLW = 22;
-    const lw    = maxLW * frac;
-    const info  = BOOSTER_INFO[boosterType];
-    const color = info?.color ?? '#b450ff';
-    // pulse hızlı son 20%'de
-    const now   = performance.now() / 1000;
-    const pulse = frac < 0.2 ? 0.5 + 0.5 * Math.abs(Math.sin(now * 8)) : 1;
+    const list = Object.entries(boosts), n = list.length; if (!n) return;
+    const open = boostOn('ghost') || boostOn('hole');          // yanlar açık: portal / bükülen duvar görünsün
+    const now = performance.now() / 1000; let at = 0;          // çok boost: iç içe, daha ince şeritler (toplam kalınlık aynı)
     ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth   = lw;
-    ctx.globalAlpha = (0.45 + 0.45 * frac) * pulse;
-    if (boosterType === 'ghost' || boosterType === 'hole') { ctx.fillStyle = color; ctx.fillRect(0, 0, W, lw); ctx.fillRect(0, H - lw, W, lw); }   // yanlar açık: portal / bükülen duvar görünsün
-    else ctx.strokeRect(lw / 2, lw / 2, W - lw, H - lw);
+    for (const [type, b] of list) {
+      const frac = Math.max(0, b.time / b.dur); if (frac < 0.01) continue;
+      const lw = 22 / n * frac;
+      ctx.fillStyle = ctx.strokeStyle = BOOSTER_INFO[type]?.color ?? '#b450ff';
+      ctx.globalAlpha = (0.45 + 0.45 * frac) * (frac < 0.2 ? 0.5 + 0.5 * Math.abs(Math.sin(now * 8)) : 1);   // son %20'de hızlı nabız
+      if (open) { ctx.fillRect(0, at, W, lw); ctx.fillRect(0, H - at - lw, W, lw); }
+      else { ctx.lineWidth = lw; ctx.strokeRect(at + lw / 2, at + lw / 2, W - 2 * at - lw, H - 2 * at - lw); }
+      at += lw;
+    }
     ctx.restore();
   }
 
@@ -11561,7 +11583,7 @@ const ARC_DB = (() => {
   let _boingAt = -1e9, _boings = 0;
   function useBounce(wx, wy) {
     _boingAt = performance.now();
-    if (boosterType === 'bounce') { _boings++; addWarp('ring', wx, wy); }   // booster: sınırsız, eşya hakkı harcanmaz
+    if (boostOn('bounce')) { _boings++; addWarp('ring', wx, wy); }   // booster: sınırsız, eşya hakkı harcanmaz
     else {
       runBounces--;
       spawnFloatText(player.x, player.y - 26, runBounces > 0 ? 'BOUNCE ×' + runBounces : 'LAST BOUNCE', 110, 1.25);
@@ -12074,7 +12096,7 @@ const ARC_DB = (() => {
     }
     // Extreme mode: dynamic speed ramps linearly with distance (0 → 1000m
      // takes base to 2×). Booster overrides this.
-    if (gameMode === 'extreme' && !boosterType) {
+    if (gameMode === 'extreme' && !boostOn('speed')) {
       const distCm = (distancePx / H_REF) * CM_PER_SCREEN;
       const t = Math.max(0, Math.min(1, distCm / 7500));
       player.speed = getBaseSpeed() * (1 + t); // 1× → 2×
@@ -12134,14 +12156,7 @@ const ARC_DB = (() => {
     }
 
     // Booster sayacı
-    if (boosterType && boosterDur > 0) {
-      boosterTime -= dt;
-      if (boosterTime <= 0) { clearBooster(); }
-      else {
-        const bw = Math.round(boosterTime / boosterDur * 100) + '%';
-        if (BOOSTER_BAR.style.width !== bw) BOOSTER_BAR.style.width = bw;
-      }
-    }
+    tickBoosts(dt);
 
     spawnAhead();
     spawnFlameParticles(dt);
@@ -12157,7 +12172,7 @@ const ARC_DB = (() => {
 
     // Magnet: yeşil (bonuses), sarı (goldBalls) ve mor (purpleBalls) topları
     // oyuncuya doğru hızla çek. Magnet Range upgrade ile yarıçap büyür.
-    if (boosterType === 'magnet') {
+    if (boostOn('magnet')) {
       const MAG_R   = H * 0.7;
       const MAG_PULL = 520; // px/s ivme yönü-vector boyunca
       const pullToward = (arr) => {
@@ -12178,7 +12193,7 @@ const ARC_DB = (() => {
 
     // Kara delik: toplanacaklar hızla, engeller yavaşça topa çekilir. Engel çekimi orta mesafede en güçlü (~95 px/sn, topun
     // hızının dörtte biri), top yakınına gelince söner → engel topun üstüne yapışmaz, kaçmak her zaman mümkün.
-    if (boosterType === 'hole' && !tutActive) {
+    if (boostOn('hole') && !tutActive) {
       const env = holeEnv(), R = H_REF * 0.7;
       const pull = (o, spd, soft, kx = 'x') => {
         const dx = player.x - o[kx], dy = player.y - o.y, d = Math.hypot(dx, dy);
@@ -12333,7 +12348,7 @@ const ARC_DB = (() => {
     }
     if (!isGhost && !tutActive && dyingT < 0) {
       // Wall Forgiveness: her seviye 1px collision yumuşatma
-      const wallTol = gUpg('wallSoft'), boing = boosterType === 'bounce';
+      const wallTol = gUpg('wallSoft'), boing = boostOn('bounce');
       if (!_wallSafe && (player.x - player.r + wallTol < walls.left || player.x + player.r - wallTol > walls.right)) {
         if (gameMode === 'wife' || (_easeT >= 0 && _easeT < EASE_WALL_S)) {   // Vanilla / tutorial'dan yeni çıkış: duvarda ölüm yok → seker
           bounceOffWall();
@@ -12384,18 +12399,13 @@ const ARC_DB = (() => {
             triggerCloseCall(pts);
             haptic(15);
             // KRİSTAL CLOSE: sıyırıp geçmek mor top gibi rastgele işe yarar bir booster verir
-            // (Tight Arc / Mystery yok). Booster zaten açıksa üzerine yazmaz → puan.
+            // (Tight Arc / Mystery yok). Açık booster'ların üstüne biner.
             if (ob.crystal && !tutActive) {
-              if (!boosterType) {
-                const pool = ['wide', 'magnet', 'xmult', 'ghost', 'speed', 'bounce', 'hole'];
-                const bt = pool[Math.floor(frand() * pool.length)];
-                activateBooster(bt);
-                spawnFloatText(player.x, player.y - 44, 'CRYSTAL · ' + BOOSTER_INFO[bt].name, 190, 1.25);
-                spawnShards(ob._ox, ob._oy, 190);
-              } else {
-                const cp = gainScore(10 * getBoostScoreMul());
-                spawnFloatText(player.x, player.y - 44, 'CRYSTAL +' + cp, 190, 1.2);
-              }
+              const pool = ['wide', 'magnet', 'xmult', 'ghost', 'speed', 'bounce', 'hole'];
+              const bt = pool[Math.floor(frand() * pool.length)];
+              activateBooster(bt);
+              spawnFloatText(player.x, player.y - 44, 'CRYSTAL · ' + BOOSTER_INFO[bt].name, 190, 1.25);
+              spawnShards(ob._ox, ob._oy, 190);
               _runCrystalClose++;
             }
           }
@@ -13455,7 +13465,7 @@ const ARC_DB = (() => {
       if (resumeCountdown === 0) {
         running = true; _resumeGoT = 0.55;
         if (_bgPaused) _bgPaused = false;   // arka plandan dönüş: Ghost durumu neyse o kalır
-        else setTimeout(() => { if (scene === 'play' && boosterType !== 'ghost') isGhost = false; }, 1000);
+        else setTimeout(() => { if (scene === 'play' && !boostOn('ghost')) isGhost = false; }, 1000);
       }
     }
 
@@ -13948,7 +13958,8 @@ const ARC_DB = (() => {
     spawnOrbitHere: (orbR = 90, ahead = 0) => { const pid = ++_orbitPid;
       obstacles.push({ x: player.x, y: player.y - ahead, r: 22, mk: 'orbit', orbR, ow: 1.2, oph: 0, mt: 0, pid, lead: true });
       obstacles.push({ x: player.x, y: player.y - ahead, r: 22, mk: 'orbit', orbR, ow: 1.2, oph: Math.PI, mt: 0, pid }); },
-    ghost: s => activateBooster('ghost', s || 4),
+    ghost: s => { dropBoost('ghost'); activateBooster('ghost', s || 4); },   // test: süre eklenmez, tam s sn
+    get boosts() { return Object.fromEntries(Object.entries(boosts).map(([k, b]) => [k, +b.time.toFixed(2)])); }, get scoreMul() { return getBoostScoreMul(); },
     // Test: oyuncuyu duvara doğru yerleştir (x, gidiş açısı, dönüş yönü)
     placePlayer: (x, heading, dir) => { player.x = x; player.heading = heading; beginArc(dir, getRadius()); },
     straight: h => { player.heading = h; beginArc(1, 1e5); },   // test: neredeyse düz gidiş (dev yarıçaplı yay)
@@ -13995,7 +14006,7 @@ const ARC_DB = (() => {
     // Test: kristali topun DIŞ yanına (yay merkezinin tersi), kenarlar arası 12 px koy → çarpmadan sıyırır
     spawnCrystalBeside: () => { const d = player.dir || 1, nx = -Math.sin(player.heading) * d, ny = Math.cos(player.heading) * d, r = 30, g = player.r + r + 12;
       const x = player.x - nx * g, y = player.y - ny * g; obstacles.push({ x, y, r, crystal: true, _ox: x, _oy: y }); },
-    get feats() { return { bigCoins: _runBigCoins, crystalClose: _runCrystalClose, booster: boosterType, gates: _runGates, crystals: _runCrystals, timings: _runTimings, corridors: _runCorridors, ringMul: _ringMulT, threads: _runThreads }; },
+    get feats() { return { bigCoins: _runBigCoins, crystalClose: _runCrystalClose, booster: Object.keys(boosts).pop() || null, gates: _runGates, crystals: _runCrystals, timings: _runTimings, corridors: _runCorridors, ringMul: _ringMulT, threads: _runThreads }; },
     get score() { return Math.floor(score); },
     get bonus() { return scoreBonus; },
     get combo() { return { n: runCombo, mul: comboMul(), cap: comboCap() }; },
@@ -15291,7 +15302,7 @@ const ARC_DB = (() => {
       // dt scaling loop'ta zaten activeAbility'e bakıyor
     } else if (key === 'phaseburst') {
       isGhost = true;
-      setTimeout(() => { if (scene === 'play' && boosterType !== 'ghost') isGhost = false; }, dur * 1000);
+      setTimeout(() => { if (scene === 'play' && !boostOn('ghost')) isGhost = false; }, dur * 1000);
     } else if (key === 'coinpull') {
       // Tek-shot: ÇAP içindeki yeşil/altın/mor topları oyuncuya çeker (çap yükseltmeyle büyür)
       // Toplar ışınlanmaz: kara delik çapa kadar büyür, çaptakiler Magnet gibi hızlanarak topa çekilir (magPull)
@@ -17252,7 +17263,7 @@ const ARC_DB = (() => {
     const inv = upg.inv || {};
     const used = k => k === 'shield' ? !runShield : k === 'bounce' ? runBounces <= 0
       : k === 'revive' ? (_runUsedRevive || (inv.revive?.count | 0) <= 0)
-      : k === 'preboost' ? (!_runPreboostPending && boosterType !== _runPreboostType) : false;
+      : k === 'preboost' ? (!_runPreboostPending && !boostOn(_runPreboostType)) : false;
     // Her eşya run başına bir kez kullanılır (Revive dahil; reklamla devam bunu sıfırlamaz). Tek kullanımlıklar
     // yalnız beyaz → gri; rozet yalnız run içinde birden çok hakkı olan Bounce'ta (kalan sekme 3→0).
     // Coin Doubler istisna: bir adet DOUBLER_RUNS run sürer → rozet kalan ×2 run sayısı (bu run dahil) +
